@@ -408,57 +408,57 @@ export function registerApiRoutes(app: Express) {
     }
 
     try {
-      const result = await prisma.$transaction(async (tx) => {
-        let created = 0;
-        let updated = 0;
-        const sequences = rows.map((r) => r.sequence);
-        const existing = await tx.roadmapTask.findMany({
-          where: { sequence: { in: sequences } },
-          select: { sequence: true },
+      const sequences = rows.map((r) => r.sequence);
+      const existing = await prisma.roadmapTask.findMany({
+        where: { sequence: { in: sequences } },
+        select: { id: true, sequence: true },
+      });
+      const existingBySeq = new Map(existing.map((e) => [e.sequence, e.id]));
+
+      const toCreate = rows.filter((r) => !existingBySeq.has(r.sequence));
+      const toUpdate = rows.filter((r) => existingBySeq.has(r.sequence));
+
+      if (toCreate.length > 0) {
+        await prisma.roadmapTask.createMany({ data: toCreate, skipDuplicates: true });
+      }
+
+      const chunkSize = 25;
+      for (let i = 0; i < toUpdate.length; i += chunkSize) {
+        const chunk = toUpdate.slice(i, i + chunkSize);
+        await Promise.all(
+          chunk.map((row) =>
+            prisma.roadmapTask.update({
+              where: { sequence: row.sequence },
+              data: {
+                week: row.week,
+                phase: row.phase,
+                title: row.title,
+                weekGoal: row.weekGoal,
+                resourceUrl: row.resourceUrl,
+                archivedAt: null,
+              },
+            })
+          )
+        );
+      }
+
+      // Archive missing tasks that have no user history; keep those that do.
+      const missing = await prisma.roadmapTask.findMany({
+        where: { sequence: { notIn: sequences }, archivedAt: null },
+        select: { id: true, _count: { select: { userTasks: true } } },
+      });
+      const toArchive = missing.filter((t) => t._count.userTasks === 0).map((t) => t.id);
+      const kept = missing.length - toArchive.length;
+      let archived = 0;
+      if (toArchive.length > 0) {
+        const r = await prisma.roadmapTask.updateMany({
+          where: { id: { in: toArchive } },
+          data: { archivedAt: new Date() },
         });
-        const existingSet = new Set(existing.map((e) => e.sequence));
+        archived = r.count;
+      }
 
-        for (const row of rows) {
-          await tx.roadmapTask.upsert({
-            where: { sequence: row.sequence },
-            update: {
-              week: row.week,
-              phase: row.phase,
-              title: row.title,
-              weekGoal: row.weekGoal,
-              resourceUrl: row.resourceUrl,
-              archivedAt: null,
-            },
-            create: row,
-          });
-          if (existingSet.has(row.sequence)) updated++;
-          else created++;
-        }
-
-        // Archive missing tasks that have no user history; keep those that do.
-        const missing = await tx.roadmapTask.findMany({
-          where: { sequence: { notIn: sequences }, archivedAt: null },
-          select: { id: true, _count: { select: { userTasks: true } } },
-        });
-        let archived = 0;
-        let kept = 0;
-        const toArchive: string[] = [];
-        for (const task of missing) {
-          if (task._count.userTasks > 0) kept++;
-          else toArchive.push(task.id);
-        }
-        if (toArchive.length > 0) {
-          const r = await tx.roadmapTask.updateMany({
-            where: { id: { in: toArchive } },
-            data: { archivedAt: new Date() },
-          });
-          archived = r.count;
-        }
-
-        return { created, updated, archived, kept, total: rows.length };
-      }, { timeout: 120000, maxWait: 10000 });
-
-      res.json({ ok: true, ...result });
+      res.json({ ok: true, created: toCreate.length, updated: toUpdate.length, archived, kept, total: rows.length });
     } catch (error) {
       console.error("roadmap import failed", error);
       res.status(500).json({ error: error instanceof Error ? error.message : "Import failed" });
