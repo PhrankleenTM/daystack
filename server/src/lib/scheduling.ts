@@ -1,17 +1,6 @@
 import { DateTime } from "luxon";
 
-// Core scheduling: find the next non-Sunday date starting from a given date
-export function nextNonSunday(start: DateTime): DateTime {
-  let date = start;
-  while (date.weekday === 7) {
-    // 7 = Sunday in Luxon (1=Monday, 7=Sunday)
-    date = date.plus({ day: 1 });
-  }
-  return date;
-}
-
-// Schedule tasks for a user starting from a given start date.
-// One task per non-Sunday day, starting at startDate.
+// Schedule tasks for a user: one task per day starting from startDate.
 export function scheduleTasks(
   _userId: string,
   startDate: Date,
@@ -21,12 +10,11 @@ export function scheduleTasks(
   let currentDate: DateTime = DateTime.fromJSDate(startDate, { zone: "utc" }).startOf("day");
 
   for (const task of tasks) {
-    const scheduledDate = nextNonSunday(currentDate);
     scheduled.push({
       roadmapTaskId: task.id,
-      scheduledDate: scheduledDate.toJSDate(),
+      scheduledDate: currentDate.toJSDate(),
     });
-    currentDate = scheduledDate.plus({ day: 1 });
+    currentDate = currentDate.plus({ day: 1 });
   }
 
   return scheduled;
