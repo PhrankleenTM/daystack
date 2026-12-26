@@ -9,6 +9,7 @@ type SettingsForm = {
   timezone: string;
   reminderHour: number;
   emailReminders: boolean | string;
+  startDate: string;
 };
 
 export function SettingsPage() {
@@ -21,6 +22,7 @@ export function SettingsPage() {
       timezone: DEFAULT_TIMEZONE,
       reminderHour: DEFAULT_REMINDER_HOUR,
       emailReminders: true,
+      startDate: "2026-12-31",
     },
   });
 
@@ -34,6 +36,7 @@ export function SettingsPage() {
           timezone: data.profile?.timezone ?? DEFAULT_TIMEZONE,
           reminderHour: data.profile?.reminderHour ?? DEFAULT_REMINDER_HOUR,
           emailReminders: data.profile?.emailReminders ?? true,
+          startDate: data.profile?.startDate ? String(data.profile.startDate).slice(0, 10) : "2026-12-31",
         });
       })
       .catch(() => setError("Could not load settings"));
@@ -69,6 +72,11 @@ export function SettingsPage() {
           <div>
             <label className="label">Timezone</label>
             <input className="input" {...form.register("timezone")} placeholder="Africa/Lagos" />
+          </div>
+          <div>
+            <label className="label">Start date</label>
+            <input className="input" type="date" {...form.register("startDate")} />
+            <p className="mt-1 text-sm text-muted">Changing this reschedules pending tasks from the new date.</p>
           </div>
           <div>
             <label className="label">Reminder hour (0–23)</label>

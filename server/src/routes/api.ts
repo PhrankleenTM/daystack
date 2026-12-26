@@ -84,14 +84,17 @@ export function registerApiRoutes(app: Express) {
       await prisma.user.update({ where: { id: user.id }, data: { name: parsed.data.name } });
     }
     const { name: _name, startDate, ...profileFields } = parsed.data;
-    if (startDate) {
+    const existingProfile = await prisma.profile.findUnique({ where: { userId: user.id } });
+    const newStart = startDate ? isoToDate(startDate) : null;
+    const startChanged = Boolean(newStart && (!existingProfile?.startDate || existingProfile.startDate.getTime() !== newStart.getTime()));
+    if (startChanged) {
       await prisma.userTask.deleteMany({ where: { userId: user.id, status: "pending" } });
     }
     const profile = await prisma.profile.update({
       where: { userId: user.id },
-      data: { ...profileFields, ...(startDate ? { startDate: isoToDate(startDate) } : {}) },
+      data: { ...profileFields, ...(startChanged && newStart ? { startDate: newStart } : {}) },
     });
-    if (startDate) await scheduleUserTasks(user.id, isoToDate(startDate));
+    if (startChanged && newStart) await scheduleUserTasks(user.id, newStart);
     res.json({ user: { ...user, name: parsed.data.name ?? user.name }, profile });
   });
 
