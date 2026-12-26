@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Nav } from "../components/Nav";
-import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, CheckCircle, Clock, Sun } from "@phosphor-icons/react";
 
 type CalendarDay = {
   date: string;
@@ -105,7 +105,15 @@ export function CalendarPage() {
                 >
                   <span className={`font-semibold ${isToday ? "text-violet" : "text-ink"}`}>{Number(cell.date.slice(8))}</span>
                   {hasTasks ? (
-                    <span className="mt-2 block h-2 w-2 rounded-full bg-done" />
+                    <span className="mt-2 block">
+                      {dayTasks.some((t) => t.status === "done") ? (
+                        <CheckCircle size={16} weight="fill" className="text-done" aria-label="Completed" />
+                      ) : isToday ? (
+                        <Sun size={16} weight="fill" className="text-violet" aria-label="Today" />
+                      ) : (
+                        <Clock size={16} className="text-muted" aria-label="Upcoming" />
+                      )}
+                    </span>
                   ) : null}
                 </div>
               );
