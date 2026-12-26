@@ -7,6 +7,7 @@ type CalendarDay = {
   date: string;
   status: string;
   title?: string;
+  resourceUrl?: string;
 };
 
 type CalendarResponse = {
@@ -119,6 +120,11 @@ export function CalendarPage() {
                     <li key={i} className="p-3">
                       <p className="text-ink">{d.title ?? d.date}</p>
                       <p className="text-sm text-muted">{d.status}</p>
+                      {d.resourceUrl ? (
+                        <a className="btn btn-secondary mt-2" href={d.resourceUrl} target="_blank" rel="noopener">
+                          Watch video
+                        </a>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
