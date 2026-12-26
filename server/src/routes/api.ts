@@ -241,17 +241,39 @@ export function registerApiRoutes(app: Express) {
       prisma.roadmapTask.count({ where: { archivedAt: null } }),
     ]);
 
+    const phaseRows = await prisma.roadmapTask.findMany({
+      where: { archivedAt: null },
+      select: { phase: true },
+    });
+    const phaseTotals: Record<string, number> = {};
+    for (const r of phaseRows) phaseTotals[r.phase] = (phaseTotals[r.phase] ?? 0) + 1;
+
     const { currentStreak, bestStreak } = computeStreaks(
       completed.map((t) => dateToIso(t.completedOn!)),
       today
     );
     const doneCount = allTasks.filter((t) => t.status === "done").length;
-    const phases: Record<string, number> = {};
+    const phases: Record<string, { done: number; total: number }> = {};
+    for (const phase of Object.keys(phaseTotals)) {
+      phases[phase] = { done: 0, total: phaseTotals[phase] };
+    }
     for (const ut of allTasks) {
       if (ut.status === "done") {
         const phase = ut.roadmapTask.phase;
-        phases[phase] = (phases[phase] ?? 0) + 1;
+        if (phases[phase]) phases[phase].done += 1;
       }
+    }
+
+    // Last 7 days of activity in the user's timezone (for the progress chart).
+    const countByDate = new Map<string, number>();
+    for (const t of completed) {
+      const d = dateToIso(t.completedOn!);
+      countByDate.set(d, (countByDate.get(d) ?? 0) + 1);
+    }
+    const last7: Array<{ date: string; count: number }> = [];
+    for (let i = 6; i >= 0; i--) {
+      const day = DateTime.fromISO(today, { zone: "utc" }).minus({ days: i }).toISODate()!;
+      last7.push({ date: day, count: countByDate.get(day) ?? 0 });
     }
 
     res.json({
@@ -261,6 +283,7 @@ export function registerApiRoutes(app: Express) {
       completedTasks: doneCount,
       totalTasks: total,
       phases,
+      last7,
     });
   });
 

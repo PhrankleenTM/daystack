@@ -19,8 +19,12 @@ CSS variables. Decisions:
   `client/index.html`).
 - Radius: cards `12px` (`--radius-card`).
 - Spacing rhythm: 4/8 multiples; page gutters 16px; card padding 16/20px.
-- Icons: no icon library. Current UI is text-labeled buttons only. Adding an
-  icon set (e.g. Phosphor/Heroicons) is a pending decision; no emoji as icons.
+- Icons: `@phosphor-icons/react` (installed, full package). No emoji as icons.
+  Usage: Nav (`ClipboardText`, `CalendarDots`, `ChartBar`, `Gear`, `Database`,
+  `Users`, `SignOut`), Today Check/Skip (`CheckCircle`, `SkipForward`),
+  Admin task Edit/Delete (`Pencil`, `Trash`), Admin users Ban/Unban
+  (`UserMinus`, `UserPlus`) and test reminder (`Envelope`), Calendar
+  prev/next (`CaretLeft`, `CaretRight`).
 
 ## Status semantics
 
@@ -33,7 +37,7 @@ CSS variables. Decisions:
 
 ## Layout rules
 
-- App shell: left nav (logo + links), content max-width per page
+- App shell: top nav (logo + links), content max-width per page
   (3xl for lists, 5xl for tables).
 - Cards: `card` class + spacing rhythm; no shadows (flat design).
 - Buttons: `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-ghost`,
@@ -47,15 +51,17 @@ CSS variables. Decisions:
 - **Landing**: hero (eyebrow, headline, one paragraph, two CTAs) + feature
   cards.
 - **Today**: task cards with Week/Phase eyebrow, carried-days note, Check/Skip
-  buttons; streak line under the heading.
-- **Calendar**: month grid/list of day rows with status chip.
-- **Progress**: stat cards (current streak, best streak, phase progress with
-  progress bar, completed x of y) + phase breakdown list.
+  buttons (with `CheckCircle`/`SkipForward` icons); streak line under the heading.
+- **Calendar**: month grid (Sun–Sat weekday header, prev/next month buttons,
+  day cells with status dots, today highlighted, click a day for its tasks).
+- **Progress** (dashboard): stat cards (current streak, best streak, phase
+  progress with progress bar, completed x of y); phase progress ring (SVG),
+  per-phase completion bars, and a last-7-days activity bar chart. The API
+  now returns `phases` as `{ done, total }` per phase and a `last7` array.
 - **Settings/Admin**: forms and tables on `card`.
 
 ## Pending decisions (awaiting user)
 
-1. Icon set (none installed today).
-2. Dark mode.
-3. Animations/motion beyond existing 120ms color transitions.
-4. Admin task edit form redesign (current inline form duplicates the create form).
+1. Dark mode.
+2. Animations/motion beyond existing 120ms color transitions.
+3. Admin task edit form redesign (current inline form duplicates the create form).

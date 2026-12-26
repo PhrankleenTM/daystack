@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Nav } from "../components/Nav";
+import { Pencil, Trash } from "@phosphor-icons/react";
 
 type AdminTask = {
   id: string;
@@ -216,6 +217,7 @@ export function AdminRoadmapPage() {
                       }
                     }}
                   >
+                    <Trash size={14} aria-hidden="true" />
                     Delete
                   </button>
                   <button
@@ -229,6 +231,7 @@ export function AdminRoadmapPage() {
                       setResourceUrl(task.resourceUrl ?? "");
                     }}
                   >
+                    <Pencil size={14} aria-hidden="true" />
                     Edit
                   </button>
                   <button

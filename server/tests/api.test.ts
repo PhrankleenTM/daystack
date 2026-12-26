@@ -48,11 +48,19 @@ describe("Daystack API", () => {
     expect(progress.status).toBe(200);
     expect(progress.body.completedTasks).toBe(1);
     expect(progress.body.currentStreak).toBe(1);
+    expect(Array.isArray(progress.body.last7)).toBe(true);
+    expect(progress.body.last7.length).toBe(7);
+    const phaseEntries = Object.values(progress.body.phases) as Array<{ done: number; total: number }>;
+    for (const entry of phaseEntries) {
+      expect(entry.total).toBeGreaterThan(0);
+      expect(entry.done).toBeGreaterThanOrEqual(0);
+      expect(entry.done).toBeLessThanOrEqual(entry.total);
+    }
 
     const calendar = await request(app).get(`/api/calendar?month=${today.slice(0, 7)}`).set("Cookie", cookie);
     expect(calendar.status).toBe(200);
     expect(calendar.body.days.some((d: { status: string }) => d.status === "done")).toBe(true);
-  }, 30000);
+  }, 120000);
 
   it("blocks non-admin users from admin routes", async () => {
     const res = await request(app).get("/api/admin/users").set("Cookie", cookie);

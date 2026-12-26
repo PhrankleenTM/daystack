@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Nav } from "../components/Nav";
+import { Envelope, UserMinus, UserPlus } from "@phosphor-icons/react";
 
 type AdminUser = {
   id: string;
@@ -62,6 +63,7 @@ export function AdminUsersPage() {
           onClick={() => testEmailMutation.mutate()}
           disabled={testEmailMutation.isPending}
         >
+          <Envelope size={16} aria-hidden="true" />
           Send test reminder
         </button>
         {message ? <p className="text-primary mb-4">{message}</p> : null}
@@ -105,6 +107,7 @@ export function AdminUsersPage() {
                         onClick={() => updateMutation.mutate({ id: u.id, body: { banned: !u.banned } })}
                       >
                         {u.banned ? "Unban" : "Ban"}
+                        {u.banned ? <UserPlus size={14} aria-hidden="true" /> : <UserMinus size={14} aria-hidden="true" />}
                       </button>
                     </td>
                   </tr>

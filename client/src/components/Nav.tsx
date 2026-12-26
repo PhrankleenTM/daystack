@@ -1,14 +1,23 @@
 import { Link, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import {
+  CalendarDots,
+  ChartBar,
+  ClipboardText,
+  Database,
+  Gear,
+  SignOut,
+  Users,
+} from "@phosphor-icons/react";
 import { authClient } from "../lib/auth";
 
 const navItems = [
-  { to: "/today", label: "Today" },
-  { to: "/calendar", label: "Calendar" },
-  { to: "/progress", label: "Progress" },
-  { to: "/settings", label: "Settings" },
-  { to: "/admin/roadmap", label: "Admin roadmap" },
-  { to: "/admin/users", label: "Users" },
+  { to: "/today", label: "Today", icon: ClipboardText },
+  { to: "/calendar", label: "Calendar", icon: CalendarDots },
+  { to: "/progress", label: "Progress", icon: ChartBar },
+  { to: "/settings", label: "Settings", icon: Gear },
+  { to: "/admin/roadmap", label: "Admin roadmap", icon: Database },
+  { to: "/admin/users", label: "Users", icon: Users },
 ];
 
 export function Nav() {
@@ -27,6 +36,7 @@ export function Nav() {
               to={item.to}
               className={active ? "btn btn-ghost text-violet" : "btn btn-ghost"}
             >
+              <item.icon size={16} aria-hidden="true" />
               {item.label}
             </Link>
           );
@@ -39,6 +49,7 @@ export function Nav() {
             window.location.href = "/";
           }}
         >
+          <SignOut size={16} aria-hidden="true" />
           Sign out
         </button>
       </nav>

@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TAGLINE, DEFAULT_START_DATE, DEFAULT_TIMEZONE, DEFAULT_REMINDER_HOUR } from "@daystack/shared";
 import { Nav } from "../components/Nav";
+import { CheckCircle, SkipForward } from "@phosphor-icons/react";
 
 type TodayTask = {
   id: string;
@@ -178,12 +179,14 @@ export function TodayPage() {
                     className="btn btn-primary flex-1"
                     onClick={() => actionMutation.mutate({ id: task.id, action: "check" })}
                   >
+                    <CheckCircle size={16} aria-hidden="true" />
                     Check
                   </button>
                   <button
                     className="btn btn-secondary flex-1"
                     onClick={() => actionMutation.mutate({ id: task.id, action: "skip" })}
                   >
+                    <SkipForward size={16} aria-hidden="true" />
                     Skip
                   </button>
                 </div>
