@@ -186,9 +186,9 @@ export function AdminRoadmapPage() {
         {importResult ? <p className="mt-3 text-sm text-muted">{importResult}</p> : null}
       </div>
 
-      <div className="mb-4">
+      <div className="mb-6 card p-5">
         <h2 className="text-lg font-semibold text-ink mb-3">Add New Task</h2>
-        <form className="space-y-3" onSubmit={async (e) => {
+        <form className="space-y-4" onSubmit={async (e) => {
           e.preventDefault();
           await createMutation.mutateAsync();
         }}>
@@ -242,11 +242,11 @@ export function AdminRoadmapPage() {
         </form>
       </div>
 
-      <div className="mb-4">
+      <div className="mb-6 card p-5">
         <h2 className="text-lg font-semibold text-ink mb-3">Search Tasks</h2>
-        <div className="input-group">
+        <div className="flex flex-wrap gap-3">
           <input
-            className="input"
+            className="input max-w-md"
             placeholder="Search tasks..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -257,72 +257,77 @@ export function AdminRoadmapPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="card w-full">
-          <thead>
-            <tr>
-              <th className="text-left">Week</th>
-              <th className="text-left">Phase</th>
-              <th className="text-left">Title</th>
-              <th className="text-left">Week Goal</th>
-              <th className="text-left">Resource</th>
-              <th className="text-left">Actions</th>
+      <div className="card overflow-x-auto">
+        <table className="w-full min-w-[900px] text-sm">
+          <thead className="bg-paper text-left">
+            <tr className="border-b border-line">
+              <th className="px-4 py-3 font-semibold text-muted">Week</th>
+              <th className="px-4 py-3 font-semibold text-muted">Phase</th>
+              <th className="px-4 py-3 font-semibold text-muted">Title</th>
+              <th className="px-4 py-3 font-semibold text-muted">Week Goal</th>
+              <th className="px-4 py-3 font-semibold text-muted">Resource</th>
+              <th className="px-4 py-3 font-semibold text-muted">Actions</th>
             </tr>
           </thead>
           <tbody>
             {tasks.map((task) => (
-              <tr key={task.id} className="border-b">
-                <td>{task.week}</td>
-                <td>{task.phase}</td>
-                <td>{task.title}</td>
-                <td>{task.weekGoal}</td>
-                <td>
-                  <a href={task.resourceUrl ?? undefined} target="_blank" rel="noopener">
-                    {task.resourceUrl?.slice(0, 40)}
-                    {task.resourceUrl && task.resourceUrl.length > 40 ? "..." : ""}
-                  </a>
+              <tr key={task.id} className="border-b border-line align-top hover:bg-paper/60">
+                <td className="px-4 py-3 text-ink whitespace-nowrap">{task.week}</td>
+                <td className="px-4 py-3 text-ink whitespace-nowrap">{task.phase}</td>
+                <td className="px-4 py-3 text-ink">{task.title}</td>
+                <td className="px-4 py-3 text-muted">{task.weekGoal}</td>
+                <td className="px-4 py-3">
+                  {task.resourceUrl ? (
+                    <a className="text-violet underline" href={task.resourceUrl} target="_blank" rel="noopener">
+                      {task.resourceUrl.slice(0, 36)}{task.resourceUrl.length > 36 ? "..." : ""}
+                    </a>
+                  ) : (
+                    <span className="text-muted">—</span>
+                  )}
                 </td>
-                <td>
-                  <button
-                    className="btn btn-link text-danger"
-                    onClick={() => {
-                      if (confirm(`Delete task ${task.title}?`)) {
-                        deleteMutation.mutate(task.id);
-                      }
-                    }}
-                  >
-                    <Trash size={14} aria-hidden="true" />
-                    Delete
-                  </button>
-                  <button
-                    className="btn btn-link text-primary"
-                    onClick={() => {
-                      setEditingId(task.id);
-                      setWeek(task.week);
-                      setPhase(task.phase);
-                      setTitle(task.title);
-                      setWeekGoal(task.weekGoal);
-                      setResourceUrl(task.resourceUrl ?? "");
-                    }}
-                  >
-                    <Pencil size={14} aria-hidden="true" />
-                    Edit
-                  </button>
-                  <button
-                    className="btn btn-link"
-                    onClick={() => {
-                      const index = tasks.findIndex((t) => t.id === task.id);
-                      const above = tasks[index - 1];
-                      if (above) {
-                        reorderMutation.mutate([
-                          { id: task.id, sequence: above.sequence },
-                          { id: above.id, sequence: task.sequence },
-                        ]);
-                      }
-                    }}
-                  >
-                    Move up
-                  </button>
+                <td className="px-4 py-3">
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      className="btn btn-ghost text-sm"
+                      onClick={() => {
+                        setEditingId(task.id);
+                        setWeek(task.week);
+                        setPhase(task.phase);
+                        setTitle(task.title);
+                        setWeekGoal(task.weekGoal);
+                        setResourceUrl(task.resourceUrl ?? "");
+                      }}
+                    >
+                      <Pencil size={14} aria-hidden="true" />
+                      Edit
+                    </button>
+                    <button
+                      className="btn btn-ghost text-sm"
+                      onClick={() => {
+                        const index = tasks.findIndex((t) => t.id === task.id);
+                        const above = tasks[index - 1];
+                        if (above) {
+                          reorderMutation.mutate([
+                            { id: task.id, sequence: above.sequence },
+                            { id: above.id, sequence: task.sequence },
+                          ]);
+                        }
+                      }}
+                    >
+                      Move up
+                    </button>
+                    <button
+                      className="btn btn-ghost text-sm text-danger"
+                      onClick={() => {
+                        if (confirm(`Delete task ${task.title}?`)) {
+                          deleteMutation.mutate(task.id);
+                        }
+                      }}
+                    >
+                      <Trash size={14} aria-hidden="true" />
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

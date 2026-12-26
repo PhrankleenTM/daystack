@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Nav } from "../components/Nav";
 
 type PhaseStat = { done: number; total: number };
@@ -14,33 +14,7 @@ type Progress = {
   last7: Array<{ date: string; count: number }>;
 };
 
-function ProgressRing({ percent }: { percent: number }) {
-  const r = 54;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 120 120" className="h-28 w-28" role="img" aria-label={`Phase progress ${percent} percent`}>
-      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line)" strokeWidth="12" />
-      <circle
-        cx="60"
-        cy="60"
-        r={r}
-        fill="none"
-        stroke="var(--violet)"
-        strokeWidth="12"
-        strokeLinecap="round"
-        strokeDasharray={c}
-        strokeDashoffset={c * (1 - percent / 100)}
-        transform="rotate(-90 60 60)"
-      />
-      <text x="60" y="58" textAnchor="middle" dominantBaseline="middle" fontSize="20" fontWeight="700" fill="var(--ink)">
-        {percent}%
-      </text>
-      <text x="60" y="76" textAnchor="middle" dominantBaseline="middle" fontSize="10" fill="var(--muted)">
-        done
-      </text>
-    </svg>
-  );
-}
+const PIE_COLORS = ["#3f9f6f", "#e8e4dc"];
 
 export function ProgressPage() {
   const navigate = useNavigate();
@@ -55,90 +29,108 @@ export function ProgressPage() {
     },
   });
 
+  const pieData = progress
+    ? [
+        { name: "Completed", value: progress.completedTasks },
+        { name: "Remaining", value: Math.max(0, progress.totalTasks - progress.completedTasks) },
+      ]
+    : [];
+
   return (
     <div className="min-h-screen bg-paper">
       <Nav />
-      <main className="mx-auto max-w-3xl px-4 py-6">
-      <h1 className="text-3xl font-bold text-ink mb-4">Progress</h1>
-      <p className="text-muted mb-4">Your study progress and streaks</p>
+      <main className="mx-auto max-w-5xl px-4 py-8">
+      <h1 className="text-3xl font-bold text-ink mb-2">Progress</h1>
+      <p className="text-muted mb-6">Your study progress and streaks</p>
       {isPending ? (
-        <p>Loading progress…</p>
+        <p>Loading progress...</p>
       ) : progress ? (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <article className="card p-5">
               <p className="text-sm font-semibold text-muted">Current streak</p>
-              <p className="text-3xl font-bold text-ink">{progress.currentStreak} days</p>
+              <p className="mt-2 text-3xl font-bold text-ink">{progress.currentStreak} days</p>
             </article>
             <article className="card p-5">
               <p className="text-sm font-semibold text-muted">Best streak</p>
-              <p className="text-3xl font-bold text-ink">{progress.bestStreak} days</p>
+              <p className="mt-2 text-3xl font-bold text-ink">{progress.bestStreak} days</p>
             </article>
             <article className="card p-5">
               <p className="text-sm font-semibold text-muted">Phase progress</p>
-              <div className="mt-2 h-2 w-full rounded-full bg-line" role="progressbar" aria-valuenow={progress.phaseProgress} aria-valuemin={0} aria-valuemax={100} aria-label="Phase progress">
+              <div className="mt-3 h-2 w-full rounded-full bg-line" role="progressbar" aria-valuenow={progress.phaseProgress} aria-valuemin={0} aria-valuemax={100} aria-label="Phase progress">
                 <div className="h-2 rounded-full bg-violet" style={{ width: `${progress.phaseProgress}%` }} />
               </div>
-              <p className="mt-1 text-sm text-muted">{progress.phaseProgress}% of the roadmap done</p>
+              <p className="mt-2 text-sm text-muted">{progress.phaseProgress}% of the roadmap</p>
             </article>
             <article className="card p-5">
               <p className="text-sm font-semibold text-muted">Completed</p>
-              <p className="text-lg font-semibold text-ink">
-                {progress.completedTasks} of {progress.totalTasks} tasks
-              </p>
+              <p className="mt-2 text-3xl font-bold text-ink">{progress.completedTasks}</p>
+              <p className="text-sm text-muted">of {progress.totalTasks} tasks</p>
             </article>
           </div>
 
-          <div className="mt-6 grid gap-4 lg:grid-cols-3">
-            <article className="card p-5">
-              <h2 className="text-lg font-semibold text-ink mb-4">Phase progress</h2>
-              <div className="flex flex-col items-center gap-4 sm:flex-row">
-                <ProgressRing percent={progress.phaseProgress} />
-                <ul className="flex-1 space-y-2">
-                  {Object.entries(progress.phases).map(([phase, s]) => (
-                    <li key={phase} className="flex items-center justify-between gap-2">
-                      <span className="text-ink">{phase}</span>
-                      <span className="text-sm text-muted">
-                        {s.done}/{s.total} done
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <article className="card p-6">
+              <h2 className="text-lg font-semibold text-ink mb-1">Overall progress</h2>
+              <p className="text-sm text-muted mb-4">Completed vs remaining tasks</p>
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={pieData} dataKey="value" nameKey="name" innerRadius={70} outerRadius={110} paddingAngle={2}>
+                      {pieData.map((entry, index) => (
+                        <Cell key={entry.name} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
+                <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: PIE_COLORS[0] }} />Completed ({progress.completedTasks})</span>
+                <span className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: PIE_COLORS[1] }} />Remaining ({Math.max(0, progress.totalTasks - progress.completedTasks)})</span>
               </div>
             </article>
-            <article className="card p-5 lg:col-span-2">
-              <h2 className="text-lg font-semibold text-ink mb-4">Completed per phase</h2>
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart
-                  data={Object.entries(progress.phases).map(([phase, s]) => ({ phase, done: s.done }))}
-                  margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="phase" tick={{ fontSize: 12 }} />
-                  <YAxis allowDecimals={false} />
-                  <Tooltip />
-                  <Bar dataKey="done" name="done" fill="var(--violet)" />
-                </BarChart>
-              </ResponsiveContainer>
+
+            <article className="card p-6">
+              <h2 className="text-lg font-semibold text-ink mb-1">Completed per phase</h2>
+              <p className="text-sm text-muted mb-4">How many tasks you finished in each phase</p>
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={Object.entries(progress.phases).map(([phase, s]) => ({ phase, done: s.done, total: s.total }))}
+                    margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="phase" tick={{ fontSize: 12 }} />
+                    <YAxis allowDecimals={false} />
+                    <Tooltip />
+                    <Bar dataKey="done" name="Done" fill="var(--violet)" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </article>
-            <article className="card p-5 lg:col-span-2">
-              <h2 className="text-lg font-semibold text-ink mb-4">Last 7 days</h2>
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={progress.last7} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+          </div>
+
+          <article className="card p-6">
+            <h2 className="text-lg font-semibold text-ink mb-1">Last 7 days</h2>
+            <p className="text-sm text-muted mb-4">Tasks completed each day</p>
+            <div className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={progress.last7} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} tick={{ fontSize: 12 }} />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="count" name="tasks" fill="var(--violet)" />
+                  <Bar dataKey="count" name="Tasks done" fill="var(--violet)" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
-            </article>
-          </div>
-        </>
+            </div>
+          </article>
+        </div>
       ) : (
         <p className="text-muted">No progress data</p>
       )}
-      <nav className="mt-4">
+      <nav className="mt-6">
         <button className="btn btn-primary" onClick={() => navigate("/today")}>
           Back to today
         </button>
