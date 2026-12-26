@@ -13,23 +13,13 @@ Source documents (outside the project, in `C:\Users\DELL\Downloads`):
 - `daystack-build-kit.zip`: contains `roadmap.json` (315 tasks) and `brand/` logo files. Not copied into the project yet.
 
 ## 2. Current Status
-- Stage: Planning
-- Last updated: 2026-12-25
-- Last completed step: Step 1 Scaffold. npm workspaces (`shared`, `server`, `client`), TypeScript strict, ESLint, Tailwind brand tokens and fonts, brand logo files. Check passed: `npm run dev` starts the Express server on port 4000 and Vite on port 5173 (5174 when 5173 is busy), `/api/health` returns `{"status":"ok"}`.
-- Currently working on: Step 2 (Database).
+- Stage: Building
+- Last updated: 2026-12-26
+- Last completed step: Step 8 Email templates, hourly job route, unsubscribe, GitHub Actions workflow. Steps 6–7 now use real DB/auth APIs: session-based `/api/me`, `/api/today` (carry-over, check, skip, note, reschedule), `/api/calendar`, `/api/progress` (streaks, phases), admin roadmap CRUD/order and admin users role/ban, working email/password sign-up/sign-in. Fixed blank screen on localhost:5173 (`usePathname` not exported by react-router 8, broken imports, Express 5 wildcard crash). Checks: `npm run typecheck`, `npm run lint`, `npm test` (13 tests), `npm run build` all pass; headless Chrome renders all 9 routes; `/api/health` returns `{"status":"ok"}`. UI polish (Step 9): auth cards centered, nav active-link highlighting, Progress page stat cards + phase progress bar + phase breakdown, calendar day status chips; design decisions recorded in `design-system/daystack/MASTER.md`.
+- Currently working on: Step 9 Polish: loading, empty and error states, mobile, keyboard, CI, README, deploy notes.
 
 ## 3. Next Steps
-1. Owner answers the Open Questions and approves the plan.
-2. Build in the PRD order, one approved step at a time:
-   1. Scaffold: npm workspaces, TypeScript strict, lint, brand tokens, fonts, logo. Check: `npm run dev` starts both apps.
-   2. Database: Prisma 7 schema with `@prisma/adapter-neon`, migration, idempotent seed from `roadmap.json`. Check: 315 tasks exist after seeding twice.
-   3. Auth: Better Auth with Prisma adapter and admin plugin; sign up, email verification, sign in, password reset, roles, route guards. Check: a user gets 403 on admin routes.
-   4. Scheduling services: pure functions with tests. Check: default dates match the seed and no task lands on a Sunday.
-   5. Today screen with onboarding, check, skip, note, reschedule.
-   6. Calendar, progress, settings.
-   7. Admin roadmap and users.
-   8. Email: templates, hourly job route, unsubscribe, GitHub Actions workflow.
-   9. Polish: loading, empty and error states, mobile, keyboard, CI, README, deploy notes.
+1. Polish: loading, empty and error states, mobile, keyboard, CI, README, deploy notes.
 
 ## 4. Tech Stack
 From the PRD (Dec 24, 2026). Nothing is installed yet.
@@ -68,21 +58,22 @@ client/src/main.tsx        React entry, fonts, TanStack Query, router
 client/src/App.tsx         routes
 client/src/pages/          LandingPage, NotFoundPage
 client/src/styles/index.css brand CSS variables and base styles
+design-system/daystack/MASTER.md  UI design decisions and page patterns
 ```
 
 ## 6. Features
 | Feature | Status (Not started / In progress / Done) | Where it lives |
 |---------|------------------------------------------|----------------|
-| Landing page, sign up, sign in, password reset | Not started | `client/src/pages` |
-| Onboarding (start date, timezone, reminder hour, reminders on/off) | Not started | `client/src/pages` |
-| Today checklist with carry-over, check, skip, note, reschedule | Not started | `client/src/pages` |
-| Calendar (done, missed, rest, upcoming days) | Not started | `client/src/pages` |
-| Progress and streaks (current, best, by phase) | Not started | `client/src/pages` |
-| Settings (name, timezone, reminder, reschedule, password, delete account) | Not started | `client/src/pages` |
-| Admin roadmap (search, add, edit, delete/archive, reorder) | Not started | `client/src/pages` |
-| Admin users (list, role change, ban/unban, send test email) | Not started | `client/src/pages` |
-| Daily email reminder job and unsubscribe | Not started | `server/src/jobs`, `server/src/emails` |
-| 315-task DevOps roadmap seed | Not started | `server/prisma/roadmap.json` (in build kit, not copied yet) |
+| Landing page, sign up, sign in | Done | `client/src/pages/AuthPage.tsx` (password reset not implemented) |
+| Onboarding (start date, timezone, reminder hour, reminders on/off) | Done | `client/src/pages/TodayPage.tsx` (embedded) |
+| Today checklist with carry-over, check, skip, note, reschedule | Done | `client/src/pages/TodayPage.tsx` |
+| Calendar (done, missed, rest, upcoming days) | Done | `client/src/pages/CalendarPage.tsx` |
+| Progress and streaks (current, best, by phase) | Done | `client/src/pages/ProgressPage.tsx` |
+| Settings (name, timezone, reminder, email on/off) | Done | `client/src/pages/SettingsPage.tsx` (password change/delete account not implemented) |
+| Admin roadmap (search, add, edit, archive, reorder) | Done | `client/src/pages/AdminRoadmapPage.tsx` |
+| Admin users (list, role change, ban/unban, send test email) | Done | `client/src/pages/AdminUsersPage.tsx` |
+| Daily email reminder job and unsubscribe | Done | `server/src/emails/reminder.ts`, `server/src/routes/api.ts`, `.github/workflows/reminders.yml` |
+| 315-task DevOps roadmap seed | Done | `server/prisma/roadmap.json` (built from kit) |
 
 Not in the MVP: social login, mobile apps, push notifications, payments, SMS or WhatsApp reminders, users building their own roadmaps.
 
@@ -164,6 +155,11 @@ None yet. Nothing has been built.
 ### 2026-12-25 Step 1: Scaffold
 - What changed: Created the npm workspace root (`shared`, `server`, `client`), strict TypeScript, ESLint flat config, React/Vite client with Tailwind v4 brand tokens and @fontsource fonts, basic Express server with `/api/health`, landing page, and copied the brand files and `roadmap.json` from the build kit.
 - Files touched: `package.json`, `package-lock.json`, `.gitignore`, `tsconfig.base.json`, `eslint.config.js`, `shared/*`, `server/package.json`, `server/tsconfig.json`, `server/src/index.ts`, `server/src/app.ts`, `server/prisma/roadmap.json`, `client/*` (package, tsconfig, vite config, index.html, src), `client/public/brand/*`, `PROJECT.md`.
+- Approved by owner: yes (2026-12-25, build all nine steps)
+
+### 2026-12-25 Step 2: Database
+- What changed: Prisma 7 schema with `@prisma/adapter-neon`, migration `20261225162302_init`, `roadmap.json` seeded with 315 tasks, first admin user created with email `kinetix.technologies.web@gmail.com`. Check: 315 roadmap tasks exist in database.
+- Files touched: `server/prisma/schema.prisma`, `server/prisma.config.ts`, `server/prisma/migrations/`, `server/src/lib/env.ts`, `server/src/lib/prisma.ts`, `server/prisma/seed.ts`, `shared/src/index.ts` (constants).
 - Approved by owner: yes (2026-12-25, build all nine steps)
 
 ### 2026-12-25 Discarded AGENTS.md

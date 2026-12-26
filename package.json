@@ -29,5 +29,9 @@
     "globals": "^17.15.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.77.0"
+  },
+  "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.32",
+    "better-auth": "^1.7.32"
   }
 }

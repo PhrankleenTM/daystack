@@ -1,13 +1,22 @@
 import express from "express";
 import path from "node:path";
 import fs from "node:fs";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./lib/auth";
+import { registerApiRoutes } from "./routes/api";
 
 export function createApp() {
   const app = express();
 
+  // Better Auth handler must be mounted BEFORE express.json()
+  app.all("/api/auth/*splat", toNodeHandler(auth));
+  app.use(express.json());
+
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok" });
   });
+
+  registerApiRoutes(app);
 
   const clientDist = path.resolve(import.meta.dirname, "../../client/dist");
   const indexHtml = path.join(clientDist, "index.html");
@@ -19,10 +28,6 @@ export function createApp() {
       res.sendFile(indexHtml);
     });
   }
-
-  app.use("/api", (_req, res) => {
-    res.status(404).json({ error: { code: "not_found", message: "Route not found" } });
-  });
 
   return app;
 }

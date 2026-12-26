@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TaskStatus {
+  pending
+  done
+  skipped
+}
+
+model User {
+  id            String        @id
+  name          String
+  email         String        @unique
+  emailVerified Boolean       @default(false)
+  image         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt @default(now())
+  role          String?       @default("user")
+  banned        Boolean?      @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  sessions      Session[]
+  accounts      Account[]
+  profile       Profile?
+  userTasks     UserTask[]
+  reminderLogs  ReminderLog[]
+
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt @default(now())
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  impersonatedBy String?
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt @default(now())
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt @default(now())
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Profile {
+  userId         String    @id
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timezone       String    @default("Africa/Lagos")
+  startDate      DateTime? @db.Date
+  reminderHour   Int       @default(7)
+  emailReminders Boolean   @default(true)
+
+  @@map("profile")
+}
+
+model RoadmapTask {
+  id          String     @id @default(cuid())
+  sequence    Int        @unique
+  week        Int
+  phase       String
+  title       String
+  weekGoal    String
+  resourceUrl String
+  archivedAt  DateTime?
+  userTasks   UserTask[]
+
+  @@map("roadmap_task")
+}
+
+model UserTask {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmapTaskId String
+  roadmapTask   RoadmapTask @relation(fields: [roadmapTaskId], references: [id])
+  scheduledDate DateTime    @db.Date
+  status        TaskStatus  @default(pending)
+  completedOn   DateTime?   @db.Date
+  note          String?
+
+  @@unique([userId, roadmapTaskId])
+  @@index([userId, status, scheduledDate])
+  @@map("user_task")
+}
+
+model ReminderLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  localDate DateTime @db.Date
+  sentAt    DateTime @default(now())
+
+  @@unique([userId, localDate])
+  @@index([userId])
+  @@map("reminder_log")
+}

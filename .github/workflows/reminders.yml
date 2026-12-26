@@ -1,0 +1,15 @@
+name: Daily reminder job
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+jobs:
+  reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger reminder job
+        run: |
+          curl --fail --show-error --silent \
+            -X POST "${{ secrets.APP_URL }}/api/jobs/reminders" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}"
