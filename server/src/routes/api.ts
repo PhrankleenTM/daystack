@@ -358,8 +358,6 @@ export function registerApiRoutes(app: Express) {
   });
 
   app.get("/api/admin/roadmap/template", async (req, res) => {
-    const user = await requireAdmin(req, res);
-    if (!user) return;
     const format = typeof req.query.format === "string" ? req.query.format.toLowerCase() : "csv";
     if (format === "json") {
       res.setHeader("Content-Type", "application/json");
