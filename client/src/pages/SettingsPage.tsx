@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { DEFAULT_TIMEZONE, DEFAULT_REMINDER_HOUR } from "@daystack/shared";
 import { Nav } from "../components/Nav";
+import { CalendarConnect } from "../components/CalendarConnect";
 
 type SettingsForm = {
   name: string;
@@ -93,6 +94,9 @@ export function SettingsPage() {
           {saved ? <p className="text-primary">Saved.</p> : null}
           <button type="submit" className="btn btn-primary">Save changes</button>
         </form>
+        <div className="mt-8">
+          <CalendarConnect />
+        </div>
         <nav className="mt-4">
           <button className="btn-link" onClick={() => navigate("/today")}>Back to today</button>
         </nav>

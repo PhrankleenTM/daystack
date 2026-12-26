@@ -89,6 +89,7 @@ model Profile {
   startDate      DateTime? @db.Date
   reminderHour   Int       @default(7)
   emailReminders Boolean   @default(true)
+  calendarToken  String?   @unique
 
   @@map("profile")
 }

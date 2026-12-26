@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Nav } from "../components/Nav";
 import { CaretLeft, CaretRight, CheckCircle, Clock, Sun } from "@phosphor-icons/react";
+import { CalendarConnect } from "../components/CalendarConnect";
 
 type CalendarDay = {
   date: string;
@@ -71,6 +72,9 @@ export function CalendarPage() {
         {selectedMonth.replace("-", " ")}
       </h1>
       <p className="text-muted mb-4">Month view of task statuses</p>
+      <div className="mb-6">
+        <CalendarConnect />
+      </div>
       <div className="flex items-center justify-between gap-2 mb-4">
         <button className="btn btn-secondary" onClick={() => setSelectedMonth((m) => shiftMonth(m, -1))} aria-label="Previous month">
           <CaretLeft size={16} aria-hidden="true" />

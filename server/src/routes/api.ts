@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { Express, Request, Response } from "express";
 import { fromNodeHeaders } from "better-auth/node";
 import multer from "multer";
@@ -11,6 +12,7 @@ import { computeStreaks } from "../lib/progress";
 import { dateToIso, ensureUserReady, isoToDate, localToday, scheduleUserTasks } from "../lib/user-data";
 import { buildReminderEmail, sendEmail, signUnsubscribeToken, verifyUnsubscribeToken } from "../emails/reminder";
 import { makeTemplateRows, parseRoadmapFile, templateCsv, templateXlsx } from "../lib/roadmap-import";
+import { buildCalendarFeed } from "../lib/calendar";
 
 type SessionUser = { id: string; name: string; email: string; role: string | null };
 
@@ -226,6 +228,56 @@ export function registerApiRoutes(app: Express) {
         note: ut.note,
       })),
     });
+  });
+
+  app.post("/api/calendar/token", async (req, res) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const profile = await ensureUserReady(user.id);
+    if (profile.calendarToken) return res.json({ token: profile.calendarToken });
+    const token = crypto.randomBytes(24).toString("hex");
+    const updated = await prisma.profile.update({ where: { userId: user.id }, data: { calendarToken: token } });
+    res.json({ token: updated.calendarToken });
+  });
+
+  app.get("/api/calendar/export.ics", async (req, res) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const profile = await ensureUserReady(user.id);
+    const tasks = await prisma.userTask.findMany({
+      where: { userId: user.id },
+      include: { roadmapTask: true },
+      orderBy: { scheduledDate: "asc" },
+    });
+    const ics = buildCalendarFeed({
+      tasks: tasks.map((t) => ({ id: t.id, title: t.roadmapTask.title, scheduledDate: t.scheduledDate, status: t.status, resourceUrl: t.roadmapTask.resourceUrl, note: t.note })),
+      timezone: profile.timezone,
+      reminderHour: profile.reminderHour,
+      appUrl: env.appUrl,
+    });
+    res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="daystack.ics"');
+    res.send(ics);
+  });
+
+  app.get("/api/calendar/feed/:token.ics", async (req, res) => {
+    const token = req.params.token;
+    const profile = await prisma.profile.findUnique({ where: { calendarToken: token } });
+    if (!profile) return res.status(404).send("Not found");
+    const tasks = await prisma.userTask.findMany({
+      where: { userId: profile.userId },
+      include: { roadmapTask: true },
+      orderBy: { scheduledDate: "asc" },
+    });
+    const ics = buildCalendarFeed({
+      tasks: tasks.map((t) => ({ id: t.id, title: t.roadmapTask.title, scheduledDate: t.scheduledDate, status: t.status, resourceUrl: t.roadmapTask.resourceUrl, note: t.note })),
+      timezone: profile.timezone,
+      reminderHour: profile.reminderHour,
+      appUrl: env.appUrl,
+    });
+    res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+    res.setHeader("Content-Disposition", 'inline; filename="daystack.ics"');
+    res.send(ics);
   });
 
   // --- Progress ---
