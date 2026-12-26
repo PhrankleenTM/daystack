@@ -104,7 +104,7 @@ export function CalendarPage() {
                 >
                   <span className={`font-semibold ${isToday ? "text-violet" : "text-ink"}`}>{Number(cell.date.slice(8))}</span>
                   {hasTasks ? (
-                    <span className={`mt-1 inline-block h-2 w-2 rounded-full ${dayTasks.some((t) => t.status === "done") ? "bg-done" : dayTasks.some((t) => t.status === "skipped") ? "bg-carry" : "bg-muted"}`} />
+                    <span className="mt-2 block h-2 w-2 rounded-full bg-done" />
                   ) : null}
                 </div>
               );

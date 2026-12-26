@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Nav } from "../components/Nav";
 
 type PhaseStat = { done: number; total: number };
@@ -107,38 +108,30 @@ export function ProgressPage() {
             </article>
             <article className="card p-5 lg:col-span-2">
               <h2 className="text-lg font-semibold text-ink mb-4">Completed per phase</h2>
-              <ul className="card divide-y divide-line">
-                {Object.entries(progress.phases).map(([phase, s]) => (
-                  <li key={phase} className="p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-ink">{phase}</span>
-                      <span className="text-sm text-muted">
-                        {s.done}/{s.total}
-                      </span>
-                    </div>
-                    <div className="mt-2 h-2 w-full rounded-full bg-line" role="progressbar" aria-valuenow={s.done} aria-valuemin={0} aria-valuemax={s.total} aria-label={`${phase} completion`}>
-                      <div className="h-2 rounded-full bg-violet" style={{ width: s.total ? `${(s.done / s.total) * 100}%` : "0%" }} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart
+                  data={Object.entries(progress.phases).map(([phase, s]) => ({ phase, done: s.done }))}
+                  margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="phase" tick={{ fontSize: 12 }} />
+                  <YAxis allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="done" name="done" fill="var(--violet)" />
+                </BarChart>
+              </ResponsiveContainer>
             </article>
             <article className="card p-5 lg:col-span-2">
               <h2 className="text-lg font-semibold text-ink mb-4">Last 7 days</h2>
-              <div className="flex items-end gap-3">
-                {(() => {
-                  const max = Math.max(1, ...progress.last7.map((d) => d.count));
-                  return progress.last7.map((d) => (
-                    <div key={d.date} className="flex flex-1 flex-col items-center gap-1 text-xs">
-                      <span className="text-muted">{d.count}</span>
-                      <div className="flex h-24 w-full items-end justify-center">
-                        <div className="w-3 rounded-t-sm bg-violet" style={{ height: d.count > 0 ? `${Math.max(8, (d.count / max) * 100)}%` : "0%" }} />
-                      </div>
-                      <span className="text-muted">{d.date.slice(5)}</span>
-                    </div>
-                  ));
-                })()}
-              </div>
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={progress.last7} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} tick={{ fontSize: 12 }} />
+                  <YAxis allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="count" name="tasks" fill="var(--violet)" />
+                </BarChart>
+              </ResponsiveContainer>
             </article>
           </div>
         </>

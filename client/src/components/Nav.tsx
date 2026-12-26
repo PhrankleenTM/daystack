@@ -26,7 +26,9 @@ export function Nav() {
 
   return (
     <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-      <Link className="text-lg font-bold text-ink" to="/">Daystack</Link>
+      <Link className="text-lg font-bold text-ink" to="/">
+        <img src="/brand/daystack-logo.svg" alt="Daystack" className="h-9 w-auto" />
+      </Link>
       <nav className="flex flex-wrap items-center gap-2 text-sm">
         {navItems.map((item) => {
           const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
