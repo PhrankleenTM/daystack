@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { fromNodeHeaders } from "better-auth/node";
+import multer from "multer";
 import { DateTime } from "luxon";
 import { z } from "zod";
 import { auth } from "../lib/auth";
@@ -9,6 +10,7 @@ import { carriedDays } from "../lib/scheduling";
 import { computeStreaks } from "../lib/progress";
 import { dateToIso, ensureUserReady, isoToDate, localToday, scheduleUserTasks } from "../lib/user-data";
 import { buildReminderEmail, sendEmail, signUnsubscribeToken, verifyUnsubscribeToken } from "../emails/reminder";
+import { makeTemplateRows, parseRoadmapFile, templateCsv, templateXlsx } from "../lib/roadmap-import";
 
 type SessionUser = { id: string; name: string; email: string; role: string | null };
 
@@ -347,6 +349,109 @@ export function registerApiRoutes(app: Express) {
       )
     );
     res.json({ success: true });
+  });
+
+  // --- Admin: roadmap import/templates ---
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 },
+  });
+
+  app.get("/api/admin/roadmap/template", async (req, res) => {
+    const user = await requireAdmin(req, res);
+    if (!user) return;
+    const format = typeof req.query.format === "string" ? req.query.format.toLowerCase() : "csv";
+    if (format === "json") {
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Content-Disposition", 'attachment; filename="roadmap-template.json"');
+      return res.send(JSON.stringify(makeTemplateRows(), null, 2));
+    }
+    if (format === "xlsx") {
+      const buf = templateXlsx();
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", 'attachment; filename="roadmap-template.xlsx"');
+      return res.send(buf);
+    }
+    // default csv
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="roadmap-template.csv"');
+    return res.send(templateCsv());
+  });
+
+  app.post("/api/admin/roadmap/import", upload.single("file"), async (req, res) => {
+    const user = await requireAdmin(req, res);
+    if (!user) return;
+    const file = (req as Request & { file?: Express.Multer.File }).file;
+    if (!file) return res.status(400).json({ error: "No file uploaded. Use a .json, .csv, or .xlsx file." });
+
+    let parsed;
+    try {
+      parsed = parseRoadmapFile(file.originalname, file.buffer);
+    } catch (error) {
+      return res.status(400).json({ error: error instanceof Error ? error.message : "Could not parse file" });
+    }
+
+    const errors = parsed.filter((r): r is { ok: false; rowNumber: number; message: string } => !r.ok);
+    if (errors.length > 0) {
+      return res.status(400).json({ error: "Validation failed", errors });
+    }
+
+    const rows = parsed.map((r) => (r as { ok: true; row: { sequence: number; week: number; phase: string; title: string; weekGoal: string; resourceUrl: string } }).row);
+    // Ensure sequence uniqueness within file
+    const seen = new Set<number>();
+    for (const row of rows) {
+      if (seen.has(row.sequence)) {
+        return res.status(400).json({ error: `Duplicate sequence ${row.sequence} in file` });
+      }
+      seen.add(row.sequence);
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      let created = 0;
+      let updated = 0;
+      const sequences = rows.map((r) => r.sequence);
+
+      for (const row of rows) {
+        const existing = await tx.roadmapTask.findUnique({ where: { sequence: row.sequence } });
+        if (existing) {
+          await tx.roadmapTask.update({
+            where: { id: existing.id },
+            data: {
+              week: row.week,
+              phase: row.phase,
+              title: row.title,
+              weekGoal: row.weekGoal,
+              resourceUrl: row.resourceUrl,
+              archivedAt: null,
+            },
+          });
+          updated++;
+        } else {
+          await tx.roadmapTask.create({ data: row });
+          created++;
+        }
+      }
+
+      // Archive missing tasks that have no user history; keep those that do.
+      const missing = await tx.roadmapTask.findMany({
+        where: { sequence: { notIn: sequences }, archivedAt: null },
+        select: { id: true, sequence: true, _count: { select: { userTasks: true } } },
+      });
+      let archived = 0;
+      let kept = 0;
+      for (const task of missing) {
+        if (task._count.userTasks > 0) {
+          kept++;
+        } else {
+          await tx.roadmapTask.update({ where: { id: task.id }, data: { archivedAt: new Date() } });
+          archived++;
+        }
+      }
+
+      return { created, updated, archived, kept, total: rows.length };
+    });
+
+    res.json({ ok: true, ...result });
   });
 
   // --- Admin: users ---

@@ -22,6 +22,8 @@ export function AdminRoadmapPage() {
   const [resourceUrl, setResourceUrl] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importResult, setImportResult] = useState<string>("");
 
   // Fetch tasks
   const { data: { tasks = [] } = {}, isPending } = useQuery({
@@ -103,6 +105,33 @@ export function AdminRoadmapPage() {
     },
   });
 
+  const importMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/admin/roadmap/import", {
+        method: "POST",
+        credentials: "include",
+        body: form,
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        const detail = Array.isArray(body.errors)
+          ? `: ${body.errors.slice(0, 3).map((e: { rowNumber: number; message: string }) => `row ${e.rowNumber} (${e.message})`).join("; ")}`
+          : "";
+        throw new Error((body.error ?? "Import failed") + detail);
+      }
+      return body as { created: number; updated: number; archived: number; kept: number; total: number };
+    },
+    onSuccess: (data) => {
+      setImportResult(`Imported ${data.total} rows: ${data.created} created, ${data.updated} updated, ${data.archived} archived, ${data.kept} kept.`);
+      queryClient.invalidateQueries({ queryKey: ["admin-tasks"] });
+    },
+    onError: (err: Error) => {
+      setImportResult(err.message);
+    },
+  });
+
   return (
     <div className="min-h-screen bg-paper">
       <Nav />
@@ -111,6 +140,49 @@ export function AdminRoadmapPage() {
         Admin Roadmap
       </h1>
       <p className="text-muted mb-4">Manage the 315-task DevOps roadmap</p>
+
+      <div className="mb-6 card p-5">
+        <h2 className="text-lg font-semibold text-ink mb-3">Import roadmap</h2>
+        <p className="text-muted mb-3">
+          Upload a .json, .csv, or .xlsx file. Rows are matched by <code>sequence</code> (updated if it exists, created if not).
+        </p>
+        <div className="flex flex-wrap gap-2 mb-3">
+          <a className="btn btn-secondary" href="/api/admin/roadmap/template?format=json">Download JSON template</a>
+          <a className="btn btn-secondary" href="/api/admin/roadmap/template?format=csv">Download CSV template</a>
+          <a className="btn btn-secondary" href="/api/admin/roadmap/template?format=xlsx">Download XLSX template</a>
+        </div>
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!importFile) {
+              setImportResult("Choose a file first.");
+              return;
+            }
+            setImportResult("");
+            try {
+              await importMutation.mutateAsync(importFile);
+            } catch {
+              // message is set by onError
+            }
+          }}
+        >
+          <div>
+            <label className="label" htmlFor="roadmap-file">Roadmap file</label>
+            <input
+              id="roadmap-file"
+              className="input"
+              type="file"
+              accept=".json,.csv,.xlsx,.xls"
+              onChange={(e) => setImportFile(e.target.files?.[0] ?? null)}
+            />
+          </div>
+          <button type="submit" className="btn btn-primary" disabled={importMutation.isPending}>
+            {importMutation.isPending ? "Importing…" : "Import"}
+          </button>
+        </form>
+        {importResult ? <p className="mt-3 text-sm text-muted">{importResult}</p> : null}
+      </div>
 
       <div className="mb-4">
         <h2 className="text-lg font-semibold text-ink mb-3">Add New Task</h2>
