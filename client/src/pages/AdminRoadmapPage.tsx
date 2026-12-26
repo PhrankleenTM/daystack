@@ -114,12 +114,14 @@ export function AdminRoadmapPage() {
         credentials: "include",
         body: form,
       });
-      const body = await res.json();
+      const text = await res.text();
+      let body: { error?: string; errors?: Array<{ rowNumber: number; message: string }>; created?: number; updated?: number; archived?: number; kept?: number; total?: number } | null = null;
+      try { body = JSON.parse(text); } catch { /* non-JSON response */ }
       if (!res.ok) {
-        const detail = Array.isArray(body.errors)
-          ? `: ${body.errors.slice(0, 3).map((e: { rowNumber: number; message: string }) => `row ${e.rowNumber} (${e.message})`).join("; ")}`
+        const detail = Array.isArray(body?.errors)
+          ? `: ${body.errors.slice(0, 3).map((e) => `row ${e.rowNumber} (${e.message})`).join("; ")}`
           : "";
-        throw new Error((body.error ?? "Import failed") + detail);
+        throw new Error((body?.error ?? `Import failed (${res.status})`) + detail);
       }
       return body as { created: number; updated: number; archived: number; kept: number; total: number };
     },

@@ -404,17 +404,21 @@ export function registerApiRoutes(app: Express) {
       seen.add(row.sequence);
     }
 
-    const result = await prisma.$transaction(async (tx) => {
-      let created = 0;
-      let updated = 0;
-      const sequences = rows.map((r) => r.sequence);
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        let created = 0;
+        let updated = 0;
+        const sequences = rows.map((r) => r.sequence);
+        const existing = await tx.roadmapTask.findMany({
+          where: { sequence: { in: sequences } },
+          select: { sequence: true },
+        });
+        const existingSet = new Set(existing.map((e) => e.sequence));
 
-      for (const row of rows) {
-        const existing = await tx.roadmapTask.findUnique({ where: { sequence: row.sequence } });
-        if (existing) {
-          await tx.roadmapTask.update({
-            where: { id: existing.id },
-            data: {
+        for (const row of rows) {
+          await tx.roadmapTask.upsert({
+            where: { sequence: row.sequence },
+            update: {
               week: row.week,
               phase: row.phase,
               title: row.title,
@@ -422,34 +426,40 @@ export function registerApiRoutes(app: Express) {
               resourceUrl: row.resourceUrl,
               archivedAt: null,
             },
+            create: row,
           });
-          updated++;
-        } else {
-          await tx.roadmapTask.create({ data: row });
-          created++;
+          if (existingSet.has(row.sequence)) updated++;
+          else created++;
         }
-      }
 
-      // Archive missing tasks that have no user history; keep those that do.
-      const missing = await tx.roadmapTask.findMany({
-        where: { sequence: { notIn: sequences }, archivedAt: null },
-        select: { id: true, sequence: true, _count: { select: { userTasks: true } } },
-      });
-      let archived = 0;
-      let kept = 0;
-      for (const task of missing) {
-        if (task._count.userTasks > 0) {
-          kept++;
-        } else {
-          await tx.roadmapTask.update({ where: { id: task.id }, data: { archivedAt: new Date() } });
-          archived++;
+        // Archive missing tasks that have no user history; keep those that do.
+        const missing = await tx.roadmapTask.findMany({
+          where: { sequence: { notIn: sequences }, archivedAt: null },
+          select: { id: true, _count: { select: { userTasks: true } } },
+        });
+        let archived = 0;
+        let kept = 0;
+        const toArchive: string[] = [];
+        for (const task of missing) {
+          if (task._count.userTasks > 0) kept++;
+          else toArchive.push(task.id);
         }
-      }
+        if (toArchive.length > 0) {
+          const r = await tx.roadmapTask.updateMany({
+            where: { id: { in: toArchive } },
+            data: { archivedAt: new Date() },
+          });
+          archived = r.count;
+        }
 
-      return { created, updated, archived, kept, total: rows.length };
-    });
+        return { created, updated, archived, kept, total: rows.length };
+      }, { timeout: 120000, maxWait: 10000 });
 
-    res.json({ ok: true, ...result });
+      res.json({ ok: true, ...result });
+    } catch (error) {
+      console.error("roadmap import failed", error);
+      res.status(500).json({ error: error instanceof Error ? error.message : "Import failed" });
+    }
   });
 
   // --- Admin: users ---
