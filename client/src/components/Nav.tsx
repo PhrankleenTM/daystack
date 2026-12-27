@@ -25,36 +25,38 @@ export function Nav() {
   const { pathname } = useLocation();
 
   return (
-    <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-      <Link className="text-lg font-bold text-ink" to="/">
-        <img src="/brand/daystack-logo.svg" alt="Daystack" className="h-9 w-auto" />
-      </Link>
-      <nav className="flex flex-wrap items-center gap-2 text-sm">
-        {navItems.map((item) => {
-          const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={active ? "btn btn-ghost text-violet" : "btn btn-ghost"}
-            >
-              <item.icon size={16} aria-hidden="true" />
-              {item.label}
-            </Link>
-          );
-        })}
-        <button
-          className="btn btn-ghost"
-          onClick={async () => {
-            await authClient.signOut();
-            queryClient.clear();
-            window.location.href = "/";
-          }}
-        >
-          <SignOut size={16} aria-hidden="true" />
-          Sign out
-        </button>
-      </nav>
+    <header className="mx-auto max-w-5xl px-4 py-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <Link className="text-lg font-bold text-ink self-start" to="/">
+          <img src="/brand/daystack-logo.svg" alt="Daystack" className="h-9 w-auto" />
+        </Link>
+        <nav className="flex items-center gap-1 overflow-x-auto pb-1 text-sm md:flex-wrap md:overflow-visible md:pb-0">
+          {navItems.map((item) => {
+            const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`${active ? "btn btn-ghost text-violet" : "btn btn-ghost"} shrink-0 whitespace-nowrap px-3`}
+              >
+                <item.icon size={16} aria-hidden="true" />
+                {item.label}
+              </Link>
+            );
+          })}
+          <button
+            className="btn btn-ghost shrink-0 whitespace-nowrap px-3"
+            onClick={async () => {
+              await authClient.signOut();
+              queryClient.clear();
+              window.location.href = "/";
+            }}
+          >
+            <SignOut size={16} aria-hidden="true" />
+            Sign out
+          </button>
+        </nav>
+      </div>
     </header>
   );
 }

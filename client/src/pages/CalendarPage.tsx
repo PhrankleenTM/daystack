@@ -89,40 +89,45 @@ export function CalendarPage() {
         <p>Loading…</p>
       ) : (
         <>
-          <div className="grid grid-cols-7 gap-1 text-center text-sm font-semibold text-muted">
-            {WEEKDAYS.map((d) => (
-              <div key={d} className="py-1">{d}</div>
-            ))}
-          </div>
-          <div className="mt-1 grid grid-cols-7 gap-1">
-            {(calendar ? monthCells(selectedMonth) : []).map((cell) => {
-              const dayTasks = tasksByDate.get(cell.date) ?? [];
-              const hasTasks = dayTasks.length > 0;
-              const isToday = cell.date === today;
-              const isSelected = selectedDate === cell.date;
-              return (
-                <div
-                  key={cell.date}
-                  className={`min-h-16 rounded-lg border p-1 text-sm transition-colors ${
-                    cell.inMonth ? "border-line bg-white" : "border-transparent bg-transparent opacity-40"
-                  } ${isToday ? "border-violet" : ""} ${isSelected ? "ring-2 ring-violet" : ""}`}
-                  onClick={() => setSelectedDate(cell.date)}
-                >
-                  <span className={`font-semibold ${isToday ? "text-violet" : "text-ink"}`}>{Number(cell.date.slice(8))}</span>
-                  {hasTasks ? (
-                    <span className="mt-2 block">
-                      {dayTasks.some((t) => t.status === "done") ? (
-                        <CheckCircle size={16} weight="fill" className="text-done" aria-label="Completed" />
-                      ) : isToday ? (
-                        <Sun size={16} weight="fill" className="text-violet" aria-label="Today" />
-                      ) : (
-                        <Clock size={16} className="text-muted" aria-label="Upcoming" />
-                      )}
+          <div className="card overflow-hidden p-2 sm:p-4">
+            <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-muted sm:gap-2 sm:text-sm">
+              {WEEKDAYS.map((d) => (
+                <div key={d} className="py-2">{d}</div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 gap-1 sm:gap-2">
+              {(calendar ? monthCells(selectedMonth) : []).map((cell) => {
+                const dayTasks = tasksByDate.get(cell.date) ?? [];
+                const hasTasks = dayTasks.length > 0;
+                const isToday = cell.date === today;
+                const isSelected = selectedDate === cell.date;
+                return (
+                  <button
+                    type="button"
+                    key={cell.date}
+                    className={`flex min-h-14 flex-col items-center justify-start rounded-xl border p-1 text-xs transition-colors sm:min-h-20 sm:items-start sm:p-2 sm:text-sm ${
+                      cell.inMonth ? "border-line bg-paper/40 hover:bg-violet/5" : "border-transparent bg-transparent opacity-35"
+                    } ${isToday ? "border-violet bg-violet/5" : ""} ${isSelected ? "ring-2 ring-violet ring-offset-1" : ""}`}
+                    onClick={() => setSelectedDate(cell.date)}
+                  >
+                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full font-semibold ${isToday ? "bg-violet text-white" : "text-ink"}`}>
+                      {Number(cell.date.slice(8))}
                     </span>
-                  ) : null}
-                </div>
-              );
-            })}
+                    {hasTasks ? (
+                      <span className="mt-1 sm:mt-2">
+                        {dayTasks.some((t) => t.status === "done") ? (
+                          <CheckCircle size={16} weight="fill" className="text-done" aria-label="Completed" />
+                        ) : isToday ? (
+                          <Sun size={16} weight="fill" className="text-violet" aria-label="Today" />
+                        ) : (
+                          <Clock size={16} className="text-muted" aria-label="Upcoming" />
+                        )}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           {selectedDate ? (
             <div className="mt-8">
