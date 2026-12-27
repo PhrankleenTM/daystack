@@ -277,7 +277,7 @@ export function registerApiRoutes(app: Express) {
       appUrl: env.appUrl,
     });
     res.setHeader("Content-Type", "text/calendar; charset=utf-8");
-    res.setHeader("Content-Disposition", 'attachment; filename="daystack.ics"');
+    res.setHeader("Content-Disposition", 'inline; filename="daystack.ics"');
     res.send(ics);
   });
 
