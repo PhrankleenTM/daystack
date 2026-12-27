@@ -219,6 +219,7 @@ export function registerApiRoutes(app: Express) {
     res.json({
       month,
       days: rows.map((ut) => ({
+        id: ut.id,
         date: dateToIso(ut.scheduledDate),
         status: ut.status,
         title: ut.roadmapTask.title,
@@ -238,6 +239,26 @@ export function registerApiRoutes(app: Express) {
     const token = crypto.randomBytes(24).toString("hex");
     const updated = await prisma.profile.update({ where: { userId: user.id }, data: { calendarToken: token } });
     res.json({ token: updated.calendarToken });
+  });
+
+  app.get("/api/calendar/event/:id.ics", async (req, res) => {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const profile = await ensureUserReady(user.id);
+    const task = await prisma.userTask.findFirst({
+      where: { id: req.params.id, userId: user.id },
+      include: { roadmapTask: true },
+    });
+    if (!task) return res.status(404).send("Not found");
+    const ics = buildCalendarFeed({
+      tasks: [{ id: task.id, title: task.roadmapTask.title, scheduledDate: task.scheduledDate, status: task.status, resourceUrl: task.roadmapTask.resourceUrl, note: task.note }],
+      timezone: profile.timezone,
+      reminderHour: profile.reminderHour,
+      appUrl: env.appUrl,
+    });
+    res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+    res.setHeader("Content-Disposition", `inline; filename="daystack-task.ics"`);
+    res.send(ics);
   });
 
   app.get("/api/calendar/export.ics", async (req, res) => {

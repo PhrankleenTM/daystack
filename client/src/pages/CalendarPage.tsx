@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Nav } from "../components/Nav";
-import { CaretLeft, CaretRight, CheckCircle, Clock, Sun } from "@phosphor-icons/react";
+import { CalendarPlus, CaretLeft, CaretRight, CheckCircle, Clock, Sun } from "@phosphor-icons/react";
 import { CalendarConnect } from "../components/CalendarConnect";
 
 type CalendarDay = {
+  id: string;
   date: string;
   status: string;
   title?: string;
@@ -132,11 +133,17 @@ export function CalendarPage() {
                     <li key={i} className="p-3">
                       <p className="text-ink">{d.title ?? d.date}</p>
                       <p className="text-sm text-muted">{d.status}</p>
-                      {d.resourceUrl ? (
-                        <a className="btn btn-secondary mt-2" href={d.resourceUrl} target="_blank" rel="noopener">
-                          Watch video
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {d.resourceUrl ? (
+                          <a className="btn btn-secondary" href={d.resourceUrl} target="_blank" rel="noopener">
+                            Watch video
+                          </a>
+                        ) : null}
+                        <a className="btn btn-secondary" href={`/api/calendar/event/${d.id}.ics`}>
+                          <CalendarPlus size={16} aria-hidden="true" />
+                          Add to calendar
                         </a>
-                      ) : null}
+                      </div>
                     </li>
                   ))}
                 </ul>
