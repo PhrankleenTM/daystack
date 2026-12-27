@@ -89,8 +89,13 @@ export function AuthPage() {
                 <input id="email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required />
               </div>
               <div>
-                <label className="label" htmlFor="password">Password</label>
-                <input id="password" className="input" type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" required />
+                <div className="flex items-center justify-between gap-2">
+                  <label className="label mb-0" htmlFor="password">Password</label>
+                  {!isSignUp ? (
+                    <Link className="text-sm font-semibold text-violet hover:underline" to="/forgot-password">Forgot password?</Link>
+                  ) : null}
+                </div>
+                <input id="password" className="input mt-2" type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" required />
               </div>
               {error ? <p className="text-danger text-sm" role="alert">{error}</p> : null}
               <button className="btn btn-primary w-full justify-center py-3 text-base" type="submit" disabled={busy}>

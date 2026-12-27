@@ -8,6 +8,8 @@ import { ProgressPage } from "./pages/ProgressPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { AdminRoadmapPage } from "./pages/AdminRoadmapPage";
 import { AdminUsersPage } from "./pages/AdminUsersPage";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 
 export function App() {
   return (
@@ -15,6 +17,8 @@ export function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/sign-up" element={<AuthPage />} />
       <Route path="/sign-in" element={<AuthPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/today" element={<TodayPage />} />
       <Route path="/onboarding" element={<TodayPage />} />
       <Route path="/calendar" element={<CalendarPage />} />
