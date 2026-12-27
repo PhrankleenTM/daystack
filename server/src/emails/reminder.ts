@@ -76,13 +76,18 @@ ${c.resourceUrl ? `<p><a href="${escapeHtml(c.resourceUrl)}" style="color:#6b4ee
 
 export async function sendEmail(to: string, subject: string, html: string, text: string) {
   if (env.resendApiKey) {
-    await new Resend(env.resendApiKey).emails.send({
+    const result = await new Resend(env.resendApiKey).emails.send({
       from: env.emailFrom,
       to,
       subject,
       html,
       text,
     });
+    if (result.error) {
+      console.error("[email] Resend error:", result.error.message);
+      throw new Error(result.error.message);
+    }
+    console.log(`[email] sent to ${to} id=${result.data?.id ?? "?"}`);
     return { delivered: true };
   }
 

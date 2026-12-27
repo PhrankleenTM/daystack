@@ -7,6 +7,7 @@ import { registerApiRoutes } from "./routes/api";
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", 1);
 
   // Better Auth handler must be mounted BEFORE express.json()
   app.all("/api/auth/*splat", toNodeHandler(auth));

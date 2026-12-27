@@ -21,6 +21,11 @@ export const auth = betterAuth({
     },
   },
   trustedOrigins: [env.betterAuthUrl, env.appUrl],
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: ["x-forwarded-for"],
+    },
+  },
   // Required for the admin plugin: defaultRole is "user"
   defaultRole: "user",
 });
