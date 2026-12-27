@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Nav } from "../components/Nav";
-import { Envelope, UserMinus, UserPlus } from "@phosphor-icons/react";
+import { Envelope, ShieldCheck, UserMinus, UserPlus } from "@phosphor-icons/react";
 
 type AdminUser = {
   id: string;
@@ -56,59 +56,90 @@ export function AdminUsersPage() {
   return (
     <div className="min-h-screen bg-paper">
       <Nav />
-      <main className="animate-fade-up mx-auto max-w-5xl px-4 py-6">
-        <h1 className="text-3xl font-bold text-ink mb-4">Users</h1>
-        <button
-          className="btn btn-secondary mb-4"
-          onClick={() => testEmailMutation.mutate()}
-          disabled={testEmailMutation.isPending}
-        >
-          <Envelope size={16} aria-hidden="true" />
-          Send test reminder
-        </button>
-        {message ? <p className="text-primary mb-4">{message}</p> : null}
+      <main className="animate-fade-up mx-auto max-w-6xl px-4 py-8">
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-violet">Admin</p>
+            <h1 className="mt-2 text-3xl font-bold text-ink">Users</h1>
+            <p className="mt-1 text-muted">Manage accounts, roles, and access.</p>
+          </div>
+          <button
+            className="btn btn-secondary self-start"
+            onClick={() => testEmailMutation.mutate()}
+            disabled={testEmailMutation.isPending}
+          >
+            <Envelope size={16} aria-hidden="true" />
+            Send test reminder
+          </button>
+        </div>
+
+        {message ? <p className="mb-4 text-sm font-semibold text-done">{message}</p> : null}
         {isPending ? (
-          <p>Loading users…</p>
+          <div className="card p-8 text-muted">Loading users...</div>
         ) : isError ? (
-          <p className="text-danger">Admin access required.</p>
+          <div className="card p-8">
+            <p className="font-semibold text-danger">Admin access required.</p>
+            <p className="mt-1 text-sm text-muted">Sign in with an admin account to view users.</p>
+          </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="card w-full">
-              <thead>
-                <tr>
-                  <th className="text-left">Name</th>
-                  <th className="text-left">Email</th>
-                  <th className="text-left">Role</th>
-                  <th className="text-left">Status</th>
-                  <th className="text-left">Tasks</th>
-                  <th className="text-left">Actions</th>
+          <div className="card overflow-x-auto">
+            <table className="w-full min-w-[760px] text-sm">
+              <thead className="bg-paper text-left">
+                <tr className="border-b border-line">
+                  <th className="px-4 py-3 font-semibold text-muted">Name</th>
+                  <th className="px-4 py-3 font-semibold text-muted">Email</th>
+                  <th className="px-4 py-3 font-semibold text-muted">Role</th>
+                  <th className="px-4 py-3 font-semibold text-muted">Status</th>
+                  <th className="px-4 py-3 font-semibold text-muted">Tasks</th>
+                  <th className="px-4 py-3 font-semibold text-muted">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {data?.users.map((u) => (
-                  <tr key={u.id} className="border-b">
-                    <td>{u.name}</td>
-                    <td>{u.email}</td>
-                    <td>{u.role}</td>
-                    <td>{u.banned ? "Banned" : "Active"}</td>
-                    <td>{u.taskCount}</td>
-                    <td className="flex gap-2">
-                      <button
-                        className="btn btn-link"
-                        onClick={() => updateMutation.mutate({
-                          id: u.id,
-                          body: { role: u.role === "admin" ? "user" : "admin" },
-                        })}
-                      >
-                        {u.role === "admin" ? "Remove admin" : "Make admin"}
-                      </button>
-                      <button
-                        className="btn btn-link text-danger"
-                        onClick={() => updateMutation.mutate({ id: u.id, body: { banned: !u.banned } })}
-                      >
-                        {u.banned ? "Unban" : "Ban"}
-                        {u.banned ? <UserPlus size={14} aria-hidden="true" /> : <UserMinus size={14} aria-hidden="true" />}
-                      </button>
+                  <tr key={u.id} className="border-b border-line align-middle hover:bg-paper/60">
+                    <td className="px-4 py-4">
+                      <p className="font-semibold text-ink">{u.name || "—"}</p>
+                    </td>
+                    <td className="px-4 py-4 text-muted">{u.email}</td>
+                    <td className="px-4 py-4">
+                      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
+                        u.role === "admin"
+                          ? "bg-violet/10 text-violet border-violet/20"
+                          : "bg-paper text-muted border-line"
+                      }`}>
+                        {u.role === "admin" ? <ShieldCheck size={13} weight="fill" aria-hidden="true" /> : null}
+                        {u.role ?? "user"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4">
+                      <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border ${
+                        u.banned
+                          ? "bg-danger/10 text-danger border-danger/20"
+                          : "bg-done/10 text-done border-done/20"
+                      }`}>
+                        {u.banned ? "Banned" : "Active"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4 font-semibold text-ink">{u.taskCount}</td>
+                    <td className="px-4 py-4">
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          className="btn btn-ghost text-sm"
+                          onClick={() => updateMutation.mutate({
+                            id: u.id,
+                            body: { role: u.role === "admin" ? "user" : "admin" },
+                          })}
+                        >
+                          {u.role === "admin" ? "Remove admin" : "Make admin"}
+                        </button>
+                        <button
+                          className="btn btn-ghost text-sm text-danger"
+                          onClick={() => updateMutation.mutate({ id: u.id, body: { banned: !u.banned } })}
+                        >
+                          {u.banned ? <UserPlus size={14} aria-hidden="true" /> : <UserMinus size={14} aria-hidden="true" />}
+                          {u.banned ? "Unban" : "Ban"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
