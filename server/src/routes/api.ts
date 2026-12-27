@@ -532,10 +532,14 @@ export function registerApiRoutes(app: Express) {
       }
 
       // Schedule users who have no tasks yet (fresh import / new roadmap).
-      const profiles = await prisma.profile.findMany({ select: { userId: true, startDate: true } });
+      const profiles = await prisma.profile.findMany({ select: { userId: true, startDate: true, timezone: true } });
       for (const p of profiles) {
         const count = await prisma.userTask.count({ where: { userId: p.userId } });
-        if (count === 0) await scheduleUserTasks(p.userId, p.startDate ?? new Date("2026-12-31T00:00:00.000Z"));
+        if (count === 0) {
+          const start = p.startDate ?? isoToDate(localToday(p.timezone));
+          if (!p.startDate) await prisma.profile.update({ where: { userId: p.userId }, data: { startDate: start } });
+          await scheduleUserTasks(p.userId, start);
+        }
       }
 
       res.json({ ok: true, created: toCreate.length, updated: toUpdate.length, archived, kept, total: rows.length });
