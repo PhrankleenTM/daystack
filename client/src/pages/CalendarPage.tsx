@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Nav } from "../components/Nav";
-import { CalendarPlus, CaretLeft, CaretRight, CheckCircle, Clock, Sun } from "@phosphor-icons/react";
+import { ArrowSquareOut, BookOpen, CalendarPlus, CaretLeft, CaretRight, CheckCircle, Clock, Sun } from "@phosphor-icons/react";
 import { CalendarConnect } from "../components/CalendarConnect";
 
 type CalendarDay = {
@@ -125,30 +125,66 @@ export function CalendarPage() {
             })}
           </div>
           {selectedDate ? (
-            <div className="mt-6">
-              <h2 className="text-lg font-semibold text-ink mb-2">Tasks on {selectedDate}</h2>
+            <div className="mt-8">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-wide text-violet">Selected day</p>
+                  <h2 className="mt-1 text-2xl font-bold text-ink">{selectedDate}</h2>
+                </div>
+                <p className="text-sm text-muted">{(tasksByDate.get(selectedDate) ?? []).length} task{(tasksByDate.get(selectedDate) ?? []).length === 1 ? "" : "s"}</p>
+              </div>
+
               {(tasksByDate.get(selectedDate) ?? []).length > 0 ? (
-                <ul className="card divide-y divide-line">
-                  {(tasksByDate.get(selectedDate) ?? []).map((d, i) => (
-                    <li key={i} className="p-3">
-                      <p className="text-ink">{d.title ?? d.date}</p>
-                      <p className="text-sm text-muted">{d.status}</p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {d.resourceUrl ? (
-                          <a className="btn btn-secondary" href={d.resourceUrl} target="_blank" rel="noopener">
-                            Watch video
-                          </a>
-                        ) : null}
-                        <a className="btn btn-secondary" href={`/api/calendar/event/${d.id}.ics`}>
-                          <CalendarPlus size={16} aria-hidden="true" />
-                          Add to calendar
-                        </a>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <div className="space-y-4">
+                  {(tasksByDate.get(selectedDate) ?? []).map((d, i) => {
+                    const done = d.status === "done";
+                    const skipped = d.status === "skipped";
+                    return (
+                      <article key={i} className="card overflow-hidden">
+                        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
+                                done
+                                  ? "bg-done/10 text-done border-done/20"
+                                  : skipped
+                                    ? "bg-carry/15 text-ink border-carry/30"
+                                    : "bg-violet/5 text-violet border-line"
+                              }`}>
+                                {done ? <CheckCircle size={14} weight="fill" aria-hidden="true" /> : <Clock size={14} aria-hidden="true" />}
+                                {done ? "Completed" : skipped ? "Skipped" : "Planned"}
+                              </span>
+                              <span className="text-xs font-semibold text-muted">Task {i + 1}</span>
+                            </div>
+                            <h3 className="mt-3 text-lg font-semibold leading-snug text-ink">{d.title ?? d.date}</h3>
+                            <p className="mt-2 text-sm text-muted">
+                              {done ? "You finished this task." : skipped ? "This task was skipped." : "Scheduled for this day."}
+                            </p>
+                          </div>
+
+                          <div className="flex shrink-0 flex-col gap-2 sm:min-w-[180px]">
+                            {d.resourceUrl ? (
+                              <a className="btn btn-secondary justify-center" href={d.resourceUrl} target="_blank" rel="noopener">
+                                <BookOpen size={16} aria-hidden="true" />
+                                Study resource
+                                <ArrowSquareOut size={14} aria-hidden="true" />
+                              </a>
+                            ) : null}
+                            <a className="btn btn-secondary justify-center" href={`/api/calendar/event/${d.id}.ics`}>
+                              <CalendarPlus size={16} aria-hidden="true" />
+                              Add to calendar
+                            </a>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
               ) : (
-                <p className="text-muted">No tasks on this day.</p>
+                <div className="card p-8 text-center">
+                  <p className="font-semibold text-ink">No tasks on this day</p>
+                  <p className="mt-1 text-sm text-muted">Pick another date to see its scheduled tasks.</p>
+                </div>
               )}
             </div>
           ) : null}
