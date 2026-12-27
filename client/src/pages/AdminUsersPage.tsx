@@ -56,7 +56,7 @@ export function AdminUsersPage() {
   return (
     <div className="min-h-screen bg-paper">
       <Nav />
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="animate-fade-up mx-auto max-w-5xl px-4 py-6">
         <h1 className="text-3xl font-bold text-ink mb-4">Users</h1>
         <button
           className="btn btn-secondary mb-4"

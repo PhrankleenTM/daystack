@@ -35,7 +35,7 @@ export function AuthPage() {
   return (
     <div className="min-h-screen bg-paper px-4 py-10">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl items-center justify-center">
-        <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-line bg-white shadow-sm lg:grid-cols-2">
+        <div className="animate-soft-pop grid w-full max-w-4xl overflow-hidden rounded-2xl border border-line bg-white shadow-sm lg:grid-cols-2">
           <div className="hidden flex-col justify-between bg-violet/5 p-10 lg:flex">
             <Link to="/" className="inline-flex items-center gap-3">
               <img src="/brand/daystack-mark.svg" alt="" className="h-10 w-10" />

@@ -61,6 +61,12 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
     background: #fff;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(30, 27, 75, 0.06);
   }
 
   .btn {
@@ -74,7 +80,15 @@
     font-weight: 600;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: background-color 120ms ease, border-color 120ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(0);
   }
 
   .btn:disabled {
@@ -85,10 +99,12 @@
   .btn-primary {
     background: var(--violet);
     color: #fff;
+    box-shadow: 0 2px 8px rgba(91, 75, 219, 0.18);
   }
 
   .btn-primary:hover:not(:disabled) {
     background: #4a3bc4;
+    box-shadow: 0 6px 16px rgba(91, 75, 219, 0.24);
   }
 
   .btn-secondary {
@@ -98,7 +114,8 @@
   }
 
   .btn-secondary:hover:not(:disabled) {
-    border-color: var(--muted);
+    border-color: #c9c5da;
+    background: #fcfcff;
   }
 
   .btn-danger {
@@ -152,5 +169,54 @@
     border-radius: 999px;
     font-size: 0.875rem;
     font-weight: 600;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes soft-pop {
+  0% { transform: scale(0.96); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@layer utilities {
+  .animate-fade-up {
+    animation: fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-fade-in {
+    animation: fade-in 320ms ease both;
+  }
+  .animate-soft-pop {
+    animation: soft-pop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .delay-1 { animation-delay: 60ms; }
+  .delay-2 { animation-delay: 120ms; }
+  .delay-3 { animation-delay: 180ms; }
+  .delay-4 { animation-delay: 240ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-soft-pop {
+    animation: none !important;
+  }
+  .card,
+  .btn {
+    transition: none !important;
   }
 }

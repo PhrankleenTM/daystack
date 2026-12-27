@@ -36,7 +36,7 @@ export function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-paper px-4 py-10">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-md items-center justify-center">
-        <div className="card w-full p-6 sm:p-8">
+        <div className="card animate-soft-pop w-full p-6 sm:p-8">
           <p className="text-sm font-semibold uppercase tracking-wide text-violet">Password reset</p>
           <h1 className="mt-2 text-3xl font-bold text-ink">Set a new password</h1>
           <p className="mt-2 text-muted">Choose a new password for your account.</p>

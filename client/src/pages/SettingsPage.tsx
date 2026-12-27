@@ -62,7 +62,7 @@ export function SettingsPage() {
   return (
     <div className="min-h-screen bg-paper">
       <Nav />
-      <main className="mx-auto max-w-xl px-4 py-6">
+      <main className="animate-fade-up mx-auto max-w-xl px-4 py-6">
         <h1 className="text-3xl font-bold text-ink mb-4">Settings</h1>
         <p className="text-muted mb-4">Update your profile and reminder preferences</p>
         <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>

@@ -31,7 +31,7 @@ export function LandingPage() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-16 pt-8">
+      <main className="animate-fade-up mx-auto max-w-5xl px-4 pb-16 pt-8">
         <section className="max-w-2xl">
           <p className="mb-3 text-sm font-semibold text-violet">Beginner to DevOps 2027</p>
           <h1 className="text-4xl font-bold text-ink sm:text-5xl">{TAGLINE}</h1>

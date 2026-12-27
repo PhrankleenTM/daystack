@@ -133,7 +133,7 @@ export function TodayPage() {
   return (
     <div className="min-h-screen bg-paper">
       <Nav />
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main className="animate-fade-up mx-auto max-w-4xl px-4 py-8">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-violet">Today&apos;s focus</p>

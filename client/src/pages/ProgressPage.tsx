@@ -39,7 +39,7 @@ export function ProgressPage() {
   return (
     <div className="min-h-screen bg-paper">
       <Nav />
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="animate-fade-up mx-auto max-w-5xl px-4 py-8">
       <h1 className="text-3xl font-bold text-ink mb-2">Progress</h1>
       <p className="text-muted mb-6">Your study progress and streaks</p>
       {isPending ? (
