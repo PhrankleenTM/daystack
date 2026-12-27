@@ -33,35 +33,79 @@ export function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper p-4">
-      <div className="card w-full max-w-md p-6 sm:p-8">
-      <h1 className="text-3xl font-bold text-ink mb-4">{isSignUp ? "Create your account" : "Sign in"}</h1>
-      <form className="space-y-4" onSubmit={onSubmit}>
-        {isSignUp ? (
-          <div>
-            <label className="label">Name</label>
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} required />
+    <div className="min-h-screen bg-paper px-4 py-10">
+      <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl items-center justify-center">
+        <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-line bg-white shadow-sm lg:grid-cols-2">
+          <div className="hidden flex-col justify-between bg-violet/5 p-10 lg:flex">
+            <Link to="/" className="inline-flex items-center gap-3">
+              <img src="/brand/daystack-mark.svg" alt="" className="h-10 w-10" />
+              <span className="text-xl font-bold text-ink">Daystack</span>
+            </Link>
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-violet">Build the habit</p>
+              <h2 className="mt-3 text-4xl font-bold leading-tight text-ink">
+                One day.
+                <br />
+                One task.
+                <br />
+                Real progress.
+              </h2>
+              <p className="mt-4 max-w-sm text-muted">
+                Your DevOps roadmap, broken into daily steps you can actually finish.
+              </p>
+            </div>
+            <p className="text-sm text-muted">Stack one day at a time.</p>
           </div>
-        ) : null}
-        <div>
-          <label className="label">Email</label>
-          <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+
+          <div className="p-6 sm:p-10">
+            <Link to="/" className="inline-flex items-center gap-2 lg:hidden">
+              <img src="/brand/daystack-mark.svg" alt="" className="h-9 w-9" />
+              <span className="text-lg font-bold text-ink">Daystack</span>
+            </Link>
+
+            <div className="mt-8 lg:mt-0">
+              <p className="text-sm font-semibold uppercase tracking-wide text-violet">
+                {isSignUp ? "Get started" : "Welcome back"}
+              </p>
+              <h1 className="mt-2 text-3xl font-bold text-ink">
+                {isSignUp ? "Create your account" : "Sign in to Daystack"}
+              </h1>
+              <p className="mt-2 text-muted">
+                {isSignUp
+                  ? "Start your roadmap and make today count."
+                  : "Pick up where you left off."}
+              </p>
+            </div>
+
+            <form className="mt-8 space-y-5" onSubmit={onSubmit}>
+              {isSignUp ? (
+                <div>
+                  <label className="label" htmlFor="name">Name</label>
+                  <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required />
+                </div>
+              ) : null}
+              <div>
+                <label className="label" htmlFor="email">Email</label>
+                <input id="email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required />
+              </div>
+              <div>
+                <label className="label" htmlFor="password">Password</label>
+                <input id="password" className="input" type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" required />
+              </div>
+              {error ? <p className="text-danger text-sm" role="alert">{error}</p> : null}
+              <button className="btn btn-primary w-full justify-center py-3 text-base" type="submit" disabled={busy}>
+                {busy ? "Please wait..." : isSignUp ? "Create account" : "Sign in"}
+              </button>
+            </form>
+
+            <p className="mt-6 text-sm text-muted">
+              {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+              <Link className="font-semibold text-violet hover:underline" to={isSignUp ? "/sign-in" : "/sign-up"}>
+                {isSignUp ? "Sign in" : "Create one"}
+              </Link>
+            </p>
+          </div>
         </div>
-        <div>
-          <label className="label">Password</label>
-          <input className="input" type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </div>
-        {error ? <p className="text-danger" role="alert">{error}</p> : null}
-        <button className="btn btn-primary" type="submit" disabled={busy}>
-          {busy ? "Please wait…" : isSignUp ? "Get started" : "Sign in"}
-        </button>
-      </form>
-      <p className="mt-4 text-muted">
-        {isSignUp ? "Already have an account? " : "New to Daystack? "}
-        <Link className="text-primary" to={isSignUp ? "/sign-in" : "/sign-up"}>
-          {isSignUp ? "Sign in" : "Sign up"}
-        </Link>
-      </p>
       </div>
     </div>
   );
