@@ -6,7 +6,7 @@ import { TodayPage } from "./pages/TodayPage";
 import { CalendarPage } from "./pages/CalendarPage";
 import { ProgressPage } from "./pages/ProgressPage";
 import { SettingsPage } from "./pages/SettingsPage";
-import { AdminRoadmapPage } from "./pages/AdminRoadmapPage";
+import { RoadmapsPage } from "./pages/RoadmapsPage";
 import { AdminUsersPage } from "./pages/AdminUsersPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
@@ -24,9 +24,9 @@ export function App() {
       <Route path="/calendar" element={<CalendarPage />} />
       <Route path="/progress" element={<ProgressPage />} />
       <Route path="/settings" element={<SettingsPage />} />
-      <Route path="/admin/roadmap" element={<AdminRoadmapPage />} />
+      <Route path="/roadmaps" element={<RoadmapsPage />} />
+      <Route path="/admin/roadmap" element={<RoadmapsPage />} />
       <Route path="/admin/users" element={<AdminUsersPage />} />
-      <Route path="/admin-roadmap" element={<AdminRoadmapPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

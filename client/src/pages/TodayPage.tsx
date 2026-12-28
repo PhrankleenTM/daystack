@@ -1,8 +1,8 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { TAGLINE, DEFAULT_START_DATE, DEFAULT_TIMEZONE, DEFAULT_REMINDER_HOUR } from "@daystack/shared";
+import { TAGLINE, DEFAULT_TIMEZONE, DEFAULT_REMINDER_HOUR } from "@daystack/shared";
 import { Nav } from "../components/Nav";
 import { resourceHref } from "../lib/resource";
 import {
@@ -17,6 +17,8 @@ import {
 
 type TodayTask = {
   id: string;
+  roadmapId?: string;
+  roadmapName?: string;
   title: string;
   week: number;
   phase: string;
@@ -35,7 +37,6 @@ type TodayResponse = {
 };
 
 type OnboardingForm = {
-  startDate: string;
   timezone: string;
   reminderHour: number;
   remindersOn: string;
@@ -46,7 +47,6 @@ export function TodayPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [onboarding, setOnboarding] = useState<OnboardingForm>({
-    startDate: DEFAULT_START_DATE,
     timezone: DEFAULT_TIMEZONE,
     reminderHour: DEFAULT_REMINDER_HOUR,
     remindersOn: "true",
@@ -77,7 +77,6 @@ export function TodayPage() {
 
   const form = useForm({
     defaultValues: {
-      startDate: onboarding.startDate,
       timezone: onboarding.timezone,
       reminderHour: onboarding.reminderHour,
       remindersOn: onboarding.remindersOn,
@@ -90,7 +89,6 @@ export function TodayPage() {
       credentials: "include",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        startDate: data.startDate,
         timezone: data.timezone,
         reminderHour: Number(data.reminderHour),
         emailReminders: String(data.remindersOn) === "true",
@@ -106,11 +104,8 @@ export function TodayPage() {
     return (
       <div className="min-h-screen bg-paper p-4">
         <h1 className="text-3xl font-bold text-ink mb-4">Onboarding</h1>
+        <p className="text-muted mb-4">Set your timezone and reminders. Then create a roadmap in the Roadmaps tab.</p>
         <form className="max-w-xl space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
-          <div>
-            <label className="label">Start date</label>
-            <input className="input" type="date" {...form.register("startDate")} defaultValue={onboarding.startDate} />
-          </div>
           <div>
             <label className="label">Timezone</label>
             <input className="input" type="text" {...form.register("timezone")} defaultValue={onboarding.timezone} />
@@ -180,6 +175,11 @@ export function TodayPage() {
               <article key={task.id} className="card overflow-hidden">
                 <div className="border-b border-line bg-violet/5 px-6 py-4">
                   <div className="flex flex-wrap items-center gap-2">
+                    {task.roadmapName ? (
+                      <span className="inline-flex items-center rounded-full bg-violet px-3 py-1 text-xs font-semibold text-white">
+                        {task.roadmapName}
+                      </span>
+                    ) : null}
                     <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-violet border border-line">
                       Week {task.week}
                     </span>
@@ -260,3 +260,5 @@ export function TodayPage() {
     </div>
   );
 }
+
+

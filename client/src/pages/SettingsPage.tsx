@@ -10,7 +10,6 @@ type SettingsForm = {
   timezone: string;
   reminderHour: number;
   emailReminders: boolean | string;
-  startDate: string;
 };
 
 export function SettingsPage() {
@@ -18,13 +17,7 @@ export function SettingsPage() {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const form = useForm<SettingsForm>({
-    defaultValues: {
-      name: "",
-      timezone: DEFAULT_TIMEZONE,
-      reminderHour: DEFAULT_REMINDER_HOUR,
-      emailReminders: true,
-      startDate: "2026-12-31",
-    },
+    defaultValues: { name: "", timezone: DEFAULT_TIMEZONE, reminderHour: DEFAULT_REMINDER_HOUR, emailReminders: true },
   });
 
   useEffect(() => {
@@ -37,7 +30,6 @@ export function SettingsPage() {
           timezone: data.profile?.timezone ?? DEFAULT_TIMEZONE,
           reminderHour: data.profile?.reminderHour ?? DEFAULT_REMINDER_HOUR,
           emailReminders: data.profile?.emailReminders ?? true,
-          startDate: data.profile?.startDate ? String(data.profile.startDate).slice(0, 10) : "2026-12-31",
         });
       })
       .catch(() => setError("Could not load settings"));
@@ -52,10 +44,7 @@ export function SettingsPage() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ ...data, emailReminders: String(data.emailReminders) === "true" }),
     });
-    if (!res.ok) {
-      setError("Could not save settings");
-      return;
-    }
+    if (!res.ok) { setError("Could not save settings"); return; }
     setSaved(true);
   };
 
@@ -64,7 +53,7 @@ export function SettingsPage() {
       <Nav />
       <main className="animate-fade-up mx-auto max-w-xl px-4 py-6">
         <h1 className="text-3xl font-bold text-ink mb-4">Settings</h1>
-        <p className="text-muted mb-4">Update your profile and reminder preferences</p>
+        <p className="text-muted mb-4">Update your profile and reminder preferences. Roadmap start dates are managed in <span className="font-semibold text-ink">Roadmaps</span>.</p>
         <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
           <div>
             <label className="label">Name</label>
@@ -75,12 +64,7 @@ export function SettingsPage() {
             <input className="input" {...form.register("timezone")} placeholder="Africa/Lagos" />
           </div>
           <div>
-            <label className="label">Start date</label>
-            <input className="input" type="date" {...form.register("startDate")} />
-            <p className="mt-1 text-sm text-muted">Changing this reschedules pending tasks from the new date.</p>
-          </div>
-          <div>
-            <label className="label">Reminder hour (0–23)</label>
+            <label className="label">Reminder hour (0-23)</label>
             <input className="input" type="number" min="0" max="23" {...form.register("reminderHour")} />
           </div>
           <div>
@@ -91,14 +75,14 @@ export function SettingsPage() {
             </select>
           </div>
           {error ? <p className="text-danger" role="alert">{error}</p> : null}
-          {saved ? <p className="text-primary">Saved.</p> : null}
+          {saved ? <p className="text-done font-semibold">Saved.</p> : null}
           <button type="submit" className="btn btn-primary">Save changes</button>
         </form>
         <div className="mt-8">
           <CalendarConnect />
         </div>
         <nav className="mt-4">
-          <button className="btn-link" onClick={() => navigate("/today")}>Back to today</button>
+          <button className="btn btn-ghost" onClick={() => navigate("/today")}>Back to today</button>
         </nav>
       </main>
     </div>

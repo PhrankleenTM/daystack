@@ -28,6 +28,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   profile       Profile?
+  roadmaps      Roadmap[]
   userTasks     UserTask[]
   reminderLogs  ReminderLog[]
 
@@ -94,9 +95,24 @@ model Profile {
   @@map("profile")
 }
 
+model Roadmap {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  startDate DateTime      @db.Date
+  createdAt DateTime      @default(now())
+  tasks     RoadmapTask[]
+
+  @@index([userId])
+  @@map("roadmap")
+}
+
 model RoadmapTask {
   id                   String     @id @default(cuid())
-  sequence             Int        @unique
+  roadmapId            String
+  roadmap              Roadmap    @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  sequence             Int
   week                 Int
   phase                String
   title                String
@@ -106,6 +122,8 @@ model RoadmapTask {
   archivedAt           DateTime?
   userTasks            UserTask[]
 
+  @@unique([roadmapId, sequence])
+  @@index([roadmapId])
   @@map("roadmap_task")
 }
 
@@ -114,7 +132,7 @@ model UserTask {
   userId        String
   user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   roadmapTaskId String
-  roadmapTask   RoadmapTask @relation(fields: [roadmapTaskId], references: [id])
+  roadmapTask   RoadmapTask @relation(fields: [roadmapTaskId], references: [id], onDelete: Cascade)
   scheduledDate DateTime    @db.Date
   status        TaskStatus  @default(pending)
   completedOn   DateTime?   @db.Date

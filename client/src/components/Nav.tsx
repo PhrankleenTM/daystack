@@ -4,7 +4,7 @@ import {
   CalendarDots,
   ChartBar,
   ClipboardText,
-  Database,
+  MapTrifold,
   Gear,
   SignOut,
   Users,
@@ -15,8 +15,8 @@ const navItems = [
   { to: "/today", label: "Today", icon: ClipboardText },
   { to: "/calendar", label: "Calendar", icon: CalendarDots },
   { to: "/progress", label: "Progress", icon: ChartBar },
+  { to: "/roadmaps", label: "Roadmaps", icon: MapTrifold },
   { to: "/settings", label: "Settings", icon: Gear },
-  { to: "/admin/roadmap", label: "Admin roadmap", icon: Database },
   { to: "/admin/users", label: "Users", icon: Users },
 ];
 

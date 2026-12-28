@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Nav } from "../components/Nav";
 import { resourceHref } from "../lib/resource";
@@ -88,7 +88,7 @@ export function CalendarPage() {
         </button>
       </div>
       {isPending ? (
-        <p>Loading…</p>
+        <p>Loadingâ€¦</p>
       ) : (
         <>
           <div className="card overflow-hidden p-2 sm:p-4">
@@ -201,3 +201,4 @@ export function CalendarPage() {
     </div>
   );
 }
+
