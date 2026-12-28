@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
 import { Nav } from "../components/Nav";
 
 type PhaseStat = { done: number; total: number };
+type RoadmapProgress = { id: string; name: string; done: number; total: number; phases: Record<string, PhaseStat> };
 type Progress = {
   currentStreak: number;
   bestStreak: number;
@@ -12,6 +13,7 @@ type Progress = {
   totalTasks: number;
   phases: Record<string, PhaseStat>;
   last7: Array<{ date: string; count: number }>;
+  roadmaps?: RoadmapProgress[];
 };
 
 const PIE_COLORS = ["#3f9f6f", "#e8e4dc"];
@@ -68,6 +70,29 @@ export function ProgressPage() {
               <p className="text-sm text-muted">of {progress.totalTasks} tasks</p>
             </article>
           </div>
+
+          {progress.roadmaps && progress.roadmaps.length > 0 ? (
+            <div className="card mb-6 p-6">
+              <h2 className="text-lg font-semibold text-ink mb-1">By roadmap</h2>
+              <p className="text-sm text-muted mb-4">Progress for each roadmap independently.</p>
+              <div className="space-y-4">
+                {progress.roadmaps.map((r) => {
+                  const pct = r.total ? Math.round((r.done / r.total) * 100) : 0;
+                  return (
+                    <div key={r.id}>
+                      <div className="mb-1 flex items-center justify-between gap-3 text-sm">
+                        <span className="font-semibold text-ink">{r.name}</span>
+                        <span className="text-muted">{r.done}/{r.total} ({pct}%)</span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-line overflow-hidden">
+                        <div className="h-full rounded-full bg-violet" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
 
           <div className="grid gap-6 lg:grid-cols-2">
             <article className="card p-6">
