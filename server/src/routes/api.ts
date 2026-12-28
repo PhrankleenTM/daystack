@@ -134,6 +134,7 @@ export function registerApiRoutes(app: Express) {
         week: ut.roadmapTask.week,
         phase: ut.roadmapTask.phase,
         resourceUrl: ut.roadmapTask.resourceUrl,
+        resourceStartSeconds: ut.roadmapTask.resourceStartSeconds,
         note: ut.note,
         scheduledDate: dateToIso(ut.scheduledDate),
         carriedDays: carriedDays(ut.scheduledDate, todayDate),
@@ -226,6 +227,7 @@ export function registerApiRoutes(app: Express) {
         week: ut.roadmapTask.week,
         phase: ut.roadmapTask.phase,
         resourceUrl: ut.roadmapTask.resourceUrl,
+        resourceStartSeconds: ut.roadmapTask.resourceStartSeconds,
         note: ut.note,
       })),
     });
@@ -251,7 +253,7 @@ export function registerApiRoutes(app: Express) {
     });
     if (!task) return res.status(404).send("Not found");
     const ics = buildCalendarFeed({
-      tasks: [{ id: task.id, title: task.roadmapTask.title, scheduledDate: task.scheduledDate, status: task.status, resourceUrl: task.roadmapTask.resourceUrl, note: task.note }],
+      tasks: [{ id: task.id, title: task.roadmapTask.title, scheduledDate: task.scheduledDate, status: task.status, resourceUrl: task.roadmapTask.resourceUrl, resourceStartSeconds: task.roadmapTask.resourceStartSeconds, note: task.note }],
       timezone: profile.timezone,
       reminderHour: profile.reminderHour,
       appUrl: env.appUrl,
@@ -271,7 +273,7 @@ export function registerApiRoutes(app: Express) {
       orderBy: { scheduledDate: "asc" },
     });
     const ics = buildCalendarFeed({
-      tasks: tasks.map((t) => ({ id: t.id, title: t.roadmapTask.title, scheduledDate: t.scheduledDate, status: t.status, resourceUrl: t.roadmapTask.resourceUrl, note: t.note })),
+      tasks: tasks.map((t) => ({ id: t.id, title: t.roadmapTask.title, scheduledDate: t.scheduledDate, status: t.status, resourceUrl: t.roadmapTask.resourceUrl, resourceStartSeconds: t.roadmapTask.resourceStartSeconds, note: t.note })),
       timezone: profile.timezone,
       reminderHour: profile.reminderHour,
       appUrl: env.appUrl,
@@ -291,7 +293,7 @@ export function registerApiRoutes(app: Express) {
       orderBy: { scheduledDate: "asc" },
     });
     const ics = buildCalendarFeed({
-      tasks: tasks.map((t) => ({ id: t.id, title: t.roadmapTask.title, scheduledDate: t.scheduledDate, status: t.status, resourceUrl: t.roadmapTask.resourceUrl, note: t.note })),
+      tasks: tasks.map((t) => ({ id: t.id, title: t.roadmapTask.title, scheduledDate: t.scheduledDate, status: t.status, resourceUrl: t.roadmapTask.resourceUrl, resourceStartSeconds: t.roadmapTask.resourceStartSeconds, note: t.note })),
       timezone: profile.timezone,
       reminderHour: profile.reminderHour,
       appUrl: env.appUrl,
@@ -470,7 +472,7 @@ export function registerApiRoutes(app: Express) {
       return res.status(400).json({ error: "Validation failed", errors });
     }
 
-    const rows = parsed.map((r) => (r as { ok: true; row: { sequence: number; week: number; phase: string; title: string; weekGoal: string; resourceUrl: string } }).row);
+    const rows = parsed.map((r) => (r as { ok: true; row: { sequence: number; week: number; phase: string; title: string; weekGoal: string; resourceUrl: string; resourceStartSeconds: number } }).row);
     // Ensure sequence uniqueness within file
     const seen = new Set<number>();
     for (const row of rows) {
@@ -508,6 +510,7 @@ export function registerApiRoutes(app: Express) {
                 title: row.title,
                 weekGoal: row.weekGoal,
                 resourceUrl: row.resourceUrl,
+                resourceStartSeconds: row.resourceStartSeconds,
                 archivedAt: null,
               },
             })

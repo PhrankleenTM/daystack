@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TAGLINE, DEFAULT_START_DATE, DEFAULT_TIMEZONE, DEFAULT_REMINDER_HOUR } from "@daystack/shared";
 import { Nav } from "../components/Nav";
+import { resourceHref } from "../lib/resource";
 import {
   ArrowSquareOut,
   BookOpen,
@@ -20,6 +21,7 @@ type TodayTask = {
   week: number;
   phase: string;
   resourceUrl?: string;
+  resourceStartSeconds?: number;
   note?: string;
   carriedDays: number;
 };
@@ -215,7 +217,7 @@ export function TodayPage() {
                       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           {task.resourceUrl ? (
-                            <a className="btn btn-secondary" href={task.resourceUrl} target="_blank" rel="noopener">
+                            <a className="btn btn-secondary" href={resourceHref(task.resourceUrl, task.resourceStartSeconds)} target="_blank" rel="noopener">
                               <BookOpen size={18} aria-hidden="true" />
                               Open study resource
                               <ArrowSquareOut size={16} aria-hidden="true" />

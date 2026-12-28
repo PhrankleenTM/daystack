@@ -95,15 +95,16 @@ model Profile {
 }
 
 model RoadmapTask {
-  id          String     @id @default(cuid())
-  sequence    Int        @unique
-  week        Int
-  phase       String
-  title       String
-  weekGoal    String
-  resourceUrl String
-  archivedAt  DateTime?
-  userTasks   UserTask[]
+  id                   String     @id @default(cuid())
+  sequence             Int        @unique
+  week                 Int
+  phase                String
+  title                String
+  weekGoal             String
+  resourceUrl          String
+  resourceStartSeconds Int        @default(0)
+  archivedAt           DateTime?
+  userTasks            UserTask[]
 
   @@map("roadmap_task")
 }

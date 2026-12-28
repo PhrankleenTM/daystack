@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Nav } from "../components/Nav";
+import { resourceHref } from "../lib/resource";
 import { ArrowSquareOut, BookOpen, CalendarPlus, CaretLeft, CaretRight, CheckCircle, Clock, Sun } from "@phosphor-icons/react";
 import { CalendarConnect } from "../components/CalendarConnect";
 
@@ -10,6 +11,7 @@ type CalendarDay = {
   status: string;
   title?: string;
   resourceUrl?: string;
+  resourceStartSeconds?: number;
 };
 
 type CalendarResponse = {
@@ -169,7 +171,7 @@ export function CalendarPage() {
 
                           <div className="flex shrink-0 flex-col gap-2 sm:min-w-[180px]">
                             {d.resourceUrl ? (
-                              <a className="btn btn-secondary justify-center" href={d.resourceUrl} target="_blank" rel="noopener">
+                              <a className="btn btn-secondary justify-center" href={resourceHref(d.resourceUrl, d.resourceStartSeconds)} target="_blank" rel="noopener">
                                 <BookOpen size={16} aria-hidden="true" />
                                 Study resource
                                 <ArrowSquareOut size={14} aria-hidden="true" />

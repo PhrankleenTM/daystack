@@ -2,6 +2,20 @@ import Papa from "papaparse";
 import * as XLSX from "xlsx";
 import { z } from "zod";
 
+function parseStartSeconds(value: unknown): number {
+  if (value === undefined || value === null || value === "") return 0;
+  if (typeof value === "number" && Number.isFinite(value)) return Math.max(0, Math.floor(value));
+  const s = String(value).trim();
+  if (!s) return 0;
+  if (/^\d+$/.test(s)) return Math.max(0, parseInt(s, 10));
+  const parts = s.split(":").map((p) => p.trim());
+  if (parts.every((p) => /^\d+$/.test(p))) {
+    if (parts.length === 3) return parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60 + parseInt(parts[2], 10);
+    if (parts.length === 2) return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+  }
+  return 0;
+}
+
 export const roadmapRowSchema = z.object({
   sequence: z.coerce.number().int().min(1),
   week: z.coerce.number().int().min(0).max(100),
@@ -9,6 +23,7 @@ export const roadmapRowSchema = z.object({
   title: z.string().trim().min(1).max(300),
   weekGoal: z.string().trim().min(1).max(500),
   resourceUrl: z.string().trim().max(500).default(""),
+  resourceStartSeconds: z.preprocess(parseStartSeconds, z.number().int().min(0).max(86400)).default(0),
 });
 
 export type RoadmapRow = z.infer<typeof roadmapRowSchema>;
@@ -27,6 +42,7 @@ function normalizeRows(raw: Record<string, unknown>[]): ParsedRow[] {
       title: item.title ?? item.Title ?? item.TITLE ?? "",
       weekGoal: item.weekGoal ?? item.week_goal ?? item["Week Goal"] ?? item.weekgoal ?? item.WeekGoal ?? "",
       resourceUrl: item.resourceUrl ?? item.resource_url ?? item["Resource URL"] ?? item.resourceurl ?? item.ResourceUrl ?? "",
+      resourceStartSeconds: item.resourceStartSeconds ?? item.resource_start_seconds ?? item.resourceStart ?? item["Resource Start"] ?? item.startSeconds ?? item.start ?? "",
     };
     const parsed = roadmapRowSchema.safeParse(normalized);
     if (!parsed.success) {
@@ -82,7 +98,8 @@ export function makeTemplateRows() {
       phase: "Phase 1",
       title: "Set up your study workspace",
       weekGoal: "Get ready to start the roadmap",
-      resourceUrl: "https://roadmap.sh/devops",
+      resourceUrl: "https://www.youtube.com/watch?v=VIDEO_ID",
+      resourceStartSeconds: 600,
     },
     {
       sequence: 2,
@@ -90,7 +107,8 @@ export function makeTemplateRows() {
       phase: "Phase 1",
       title: "Learn how the internet works",
       weekGoal: "Understand the basics you will build on",
-      resourceUrl: "https://roadmap.sh/devops",
+      resourceUrl: "https://www.youtube.com/watch?v=VIDEO_ID",
+      resourceStartSeconds: "10:30",
     },
   ];
 }
