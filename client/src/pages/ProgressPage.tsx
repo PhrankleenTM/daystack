@@ -72,22 +72,44 @@ export function ProgressPage() {
           </div>
 
           {progress.roadmaps && progress.roadmaps.length > 0 ? (
-            <div className="card mb-6 p-6">
+            <div className="mb-6">
               <h2 className="text-lg font-semibold text-ink mb-1">By roadmap</h2>
-              <p className="text-sm text-muted mb-4">Progress for each roadmap independently.</p>
-              <div className="space-y-4">
+              <p className="text-sm text-muted mb-4">Each roadmap tracked independently.</p>
+              <div className="grid gap-4 md:grid-cols-2">
                 {progress.roadmaps.map((r) => {
                   const pct = r.total ? Math.round((r.done / r.total) * 100) : 0;
+                  const phases = Object.entries(r.phases);
                   return (
-                    <div key={r.id}>
-                      <div className="mb-1 flex items-center justify-between gap-3 text-sm">
-                        <span className="font-semibold text-ink">{r.name}</span>
-                        <span className="text-muted">{r.done}/{r.total} ({pct}%)</span>
+                    <article key={r.id} className="card p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="font-semibold text-ink">{r.name}</h3>
+                          <p className="mt-1 text-sm text-muted">{r.done} of {r.total} tasks done</p>
+                        </div>
+                        <p className="text-2xl font-bold text-violet">{pct}%</p>
                       </div>
-                      <div className="h-2.5 rounded-full bg-line overflow-hidden">
+                      <div className="mt-4 h-2 rounded-full bg-line overflow-hidden">
                         <div className="h-full rounded-full bg-violet" style={{ width: `${pct}%` }} />
                       </div>
-                    </div>
+                      {phases.length > 0 ? (
+                        <div className="mt-4 space-y-2">
+                          {phases.map(([name, s]) => {
+                            const pp = s.total ? Math.round((s.done / s.total) * 100) : 0;
+                            return (
+                              <div key={name} className="flex items-center gap-3 text-xs">
+                                <span className="w-28 truncate text-muted" title={name}>{name}</span>
+                                <div className="h-1.5 flex-1 rounded-full bg-line overflow-hidden">
+                                  <div className="h-full rounded-full bg-done" style={{ width: `${pp}%` }} />
+                                </div>
+                                <span className="w-10 text-right text-muted">{s.done}/{s.total}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="mt-4 text-sm text-muted">No tasks yet.</p>
+                      )}
+                    </article>
                   );
                 })}
               </div>
