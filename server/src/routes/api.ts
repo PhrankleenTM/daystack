@@ -277,7 +277,7 @@ export function registerApiRoutes(app: Express) {
         });
       }
 
-      const rows = parsed.map((r) => (r as { ok: true; row: { sequence: number; week: number; phase: string; title: string; weekGoal: string; resourceUrl: string; resourceStartSeconds: number } }).row);
+      const rows = parsed.map((r) => (r as { ok: true; row: { sequence: number; week: number; phase: string; title: string; weekGoal: string; resourceUrl: string; resourceStartSeconds: number; date?: string } }).row);
       const sequences = new Set<number>();
       for (const row of rows) {
         if (sequences.has(row.sequence)) return res.status(400).json({ error: `Duplicate sequence: ${row.sequence}` });
@@ -297,7 +297,7 @@ export function registerApiRoutes(app: Express) {
 
       if (toCreate.length > 0) {
         await prisma.roadmapTask.createMany({
-          data: toCreate.map((row) => ({ ...row, roadmapId: roadmap.id })),
+          data: toCreate.map((row) => ({ sequence: row.sequence, week: row.week, phase: row.phase, title: row.title, weekGoal: row.weekGoal, resourceUrl: row.resourceUrl, resourceStartSeconds: row.resourceStartSeconds, roadmapId: roadmap.id })),
           skipDuplicates: true,
         });
       }
@@ -341,9 +341,30 @@ export function registerApiRoutes(app: Express) {
         }
       }
 
-      // schedule this roadmap for owner if they have no tasks for it
-      const count = await prisma.userTask.count({ where: { userId: user.id, roadmapTask: { roadmapId: roadmap.id } } });
-      if (count === 0) await scheduleRoadmapTasks(user.id, roadmap.id, roadmap.startDate);
+      // Schedule: if file provides dates, use them (source of truth). Otherwise fall back to sequential from roadmap start date.
+      const hasDates = rows.every((r) => typeof r.date === "string" && r.date);
+      const allTasks = await prisma.roadmapTask.findMany({ where: { roadmapId: roadmap.id, archivedAt: null }, select: { id: true, sequence: true } });
+      const taskBySeq = new Map(allTasks.map((t) => [t.sequence, t.id]));
+      if (hasDates) {
+        const dates = rows.map((r) => r.date as string).sort();
+        const earliest = dates[0];
+        await prisma.roadmap.update({ where: { id: roadmap.id }, data: { startDate: isoToDate(earliest) } });
+        for (const row of rows) {
+          const roadmapTaskId = taskBySeq.get(row.sequence);
+          if (!roadmapTaskId) continue;
+          const scheduledDate = isoToDate(row.date as string);
+          const existingUT = await prisma.userTask.findUnique({ where: { userId_roadmapTaskId: { userId: user.id, roadmapTaskId } } });
+          if (!existingUT) {
+            await prisma.userTask.create({ data: { userId: user.id, roadmapTaskId, scheduledDate } });
+          } else {
+            // File date is source of truth; keep status/note.
+            await prisma.userTask.update({ where: { id: existingUT.id }, data: { scheduledDate } });
+          }
+        }
+      } else {
+        const count = await prisma.userTask.count({ where: { userId: user.id, roadmapTask: { roadmapId: roadmap.id } } });
+        if (count === 0) await scheduleRoadmapTasks(user.id, roadmap.id, roadmap.startDate);
+      }
 
       res.json({ ok: true, created: toCreate.length, updated: toUpdate.length, archived, kept, total: rows.length });
     } catch (error) {

@@ -16,6 +16,22 @@ function parseStartSeconds(value: unknown): number {
   return 0;
 }
 
+function parseDate(value: unknown): string | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+  if (typeof value === "number" && Number.isFinite(value)) {
+    // Excel serial date
+    const js = new Date(Math.round((value - 25569) * 86400 * 1000));
+    if (!Number.isNaN(js.getTime())) return js.toISOString().slice(0, 10);
+  }
+  const s = String(value).trim();
+  if (!s) return undefined;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+  return undefined;
+}
+
 export const roadmapRowSchema = z.object({
   sequence: z.coerce.number().int().min(1),
   week: z.coerce.number().int().min(0).max(100),
@@ -24,6 +40,7 @@ export const roadmapRowSchema = z.object({
   weekGoal: z.string().trim().min(1).max(500),
   resourceUrl: z.string().trim().max(500).default(""),
   resourceStartSeconds: z.preprocess(parseStartSeconds, z.number().int().min(0).max(86400)).default(0),
+  date: z.preprocess(parseDate, z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()),
 });
 
 export type RoadmapRow = z.infer<typeof roadmapRowSchema>;
@@ -43,6 +60,7 @@ function normalizeRows(raw: Record<string, unknown>[]): ParsedRow[] {
       weekGoal: item.weekGoal ?? item.week_goal ?? item["Week Goal"] ?? item.weekgoal ?? item.WeekGoal ?? "",
       resourceUrl: item.resourceUrl ?? item.resource_url ?? item["Resource URL"] ?? item.resourceurl ?? item.ResourceUrl ?? "",
       resourceStartSeconds: item.resourceStartSeconds ?? item.resource_start_seconds ?? item.resourceStart ?? item["Resource Start"] ?? item.startSeconds ?? item.start ?? "",
+      date: item.date ?? item.Date ?? item.DATE ?? item.scheduledDate ?? item.scheduled_date ?? item["Scheduled Date"] ?? "",
     };
     const parsed = roadmapRowSchema.safeParse(normalized);
     if (!parsed.success) {
@@ -94,6 +112,7 @@ export function makeTemplateRows() {
   return [
     {
       sequence: 1,
+      date: "2026-12-27",
       week: 0,
       phase: "Phase 1",
       title: "Set up your study workspace",
@@ -103,6 +122,7 @@ export function makeTemplateRows() {
     },
     {
       sequence: 2,
+      date: "2026-12-28",
       week: 0,
       phase: "Phase 1",
       title: "Learn how the internet works",
